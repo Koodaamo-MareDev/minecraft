@@ -142,6 +142,31 @@ namespace gertex
         guMtxCopy(flat_matrix, state.mtx.mtx);
     }
 
+    void translate(float x, float y, float z)
+    {
+        gertex::GXMatrix a{};
+        guMtxTrans(a.mtx, x, y, z);
+        guMtxConcat(gertex::get_matrix().mtx, a.mtx, a.mtx);
+        gertex::use_matrix(a);
+    }
+
+    void rotate(float rad, float x, float y, float z)
+    {
+        guVector v{x, y, z};
+        gertex::GXMatrix a{};
+        guMtxRotAxisRad(a.mtx, &v, rad);
+        guMtxConcat(gertex::get_matrix().mtx, a.mtx, a.mtx);
+        gertex::use_matrix(a);
+    }
+
+    void scale(float x, float y, float z)
+    {
+        gertex::GXMatrix a{};
+        guMtxScale(a.mtx, x, y, z);
+        guMtxConcat(gertex::get_matrix().mtx, a.mtx, a.mtx);
+        gertex::use_matrix(a);
+    }
+
     void set_blending(GXBlendMode mode)
     {
         state.blend_mode = mode;

@@ -179,6 +179,9 @@ namespace gertex
     void load_proj_matrix();
     void perspective(GXView view);
     void ortho(GXView view);
+    void translate(float x, float y, float z);
+    void rotate(float rad, float x, float y, float z);
+    void scale(float x, float y, float z);
     void set_blending(GXBlendMode mode);
     void set_color_format(uint8_t index, uint8_t format);
     uint8_t get_color_format(uint8_t index);
