@@ -6,7 +6,7 @@
 
 BlockSlab::BlockSlab(uint16_t id, uint8_t texture_index, bool is_double_slab) : BlockBase(id, texture_index, Materials::ROCK), is_double_slab(is_double_slab)
 {
-    data.render_func = is_double_slab ? render_cube : render_slab;
+    data.render_func = is_double_slab ? render_cube_special : render_slab;
 }
 
 bool BlockSlab::is_opaque()

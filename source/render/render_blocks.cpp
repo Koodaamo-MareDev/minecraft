@@ -10,7 +10,7 @@
 #include <blocks/block_redstone_wire.hpp>
 
 static std::map<RenderType, std::function<int(gertex::DisplayList<gertex::Vertex16> *list, BlockState *, const Vec3i &)>> render_functions = {
-    {RenderType::full, render_cube},
+    {RenderType::full, render_cube_special},
     {RenderType::full_special, render_cube_special},
     {RenderType::cross, render_cross},
     {RenderType::flat_ground, render_flat_ground},
@@ -21,30 +21,6 @@ static std::map<RenderType, std::function<int(gertex::DisplayList<gertex::Vertex
 int render_nothing(gertex::DisplayList<gertex::Vertex16> *list, BlockState *block, const Vec3i &pos)
 {
     return 0;
-}
-
-int render_cube(gertex::DisplayList<gertex::Vertex16> *list, BlockState *block, const Vec3i &pos)
-{
-    int vertexCount = 0;
-    BlockBase *b = block_list[block->id];
-    for (uint8_t i = 0; i < 6; i++)
-    {
-        if (!render_world || b->should_render_side(render_world, pos, i))
-            vertexCount += render_face(list, pos, i, get_texture_index(render_world, pos, i, block), block);
-    }
-    return vertexCount;
-}
-
-int render_inverted_cube(gertex::DisplayList<gertex::Vertex16> *list, BlockState *block, const Vec3i &pos)
-{
-    int vertexCount = 0;
-    BlockBase *b = block_list[block->id];
-    for (uint8_t i = 0; i < 6; i++)
-    {
-        if (!render_world || b->should_render_side(render_world, pos, i))
-            vertexCount += render_back_face(list, pos, i, get_texture_index(render_world, pos, i, block), block);
-    }
-    return vertexCount;
 }
 
 int render_inverted_cube_special(gertex::DisplayList<gertex::Vertex16> *list, BlockState *block, const Vec3i &pos)
