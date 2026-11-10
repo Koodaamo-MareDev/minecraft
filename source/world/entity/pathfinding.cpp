@@ -81,7 +81,7 @@ find_path(
         const static std::vector<int> to_check = {FACE_NX, FACE_PX, FACE_NZ, FACE_PZ};
         for (int i : to_check)
         {
-            switch (world->get_block_id_at(a + block_face[i]))
+            switch (world->get_block_id_at(pos + block_face[i]))
             {
             case BlockID::cactus:
             case BlockID::fire:
@@ -167,11 +167,9 @@ find_path(
     while (!open_set.empty())
     {
         visited++;
-        if (visited == 64)
-            return {};
         auto found = std::min_element(open_set.begin(), open_set.end(), filter);
         Vec3i current = *found;
-        if (current == goal)
+        if (current == goal || visited == 64)
         {
             std::vector<Vec3i> path;
             auto it = came_from.find(current);
@@ -198,9 +196,6 @@ find_path(
             float tentative_g = std::numeric_limits<float>::infinity();
             if (auto it = g_score.find(current); it != g_score.end())
                 tentative_g = it->second + heuristic(neighbor, current);
-
-            if (tentative_g > max_distance)
-                continue;
 
             float dist_neighbor = std::numeric_limits<float>::infinity();
             if (auto it = g_score.find(neighbor); it != g_score.end())
