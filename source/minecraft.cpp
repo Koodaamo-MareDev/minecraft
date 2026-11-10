@@ -37,6 +37,7 @@ static World *current_world = nullptr;
 static SoundSystem *sound_system = nullptr;
 
 int frameCounter = 0;
+bool show_debug_info = false;
 
 u32 raw_wiimote_down = 0;
 int shoulder_btn_frame_counter = 0;
@@ -153,6 +154,7 @@ void MainGameLoop()
     render_fast_leaves = fast_leaves;
     current_world->sync_section_updates = ((int)config.get("sync_chunk_updates", 0) != 0);
     current_world->smooth_lighting = smooth_lighting;
+    show_debug_info = ((int)config.get("debug_overlay", 0) != 0);
 
     // Generate a "unique" username based on the device ID
     uint32_t dev_id = 0;
@@ -612,7 +614,7 @@ void HandleGUI(gertex::GXView &viewport)
     }
     UpdateGUI(viewport);
     DrawGUI(viewport);
-    if (current_world)
+    if (show_debug_info)
         DrawDebugInfo(viewport);
 }
 
