@@ -76,37 +76,22 @@ void GuiSurvival::draw()
     float player_y = start_y + 150;
     float cur_off_x = player_x - cursor_x;
     float cur_off_y = player_y - 100 - cursor_y;
-
-    gertex::GXMatrix tmp;                             // Matrix that stores the active operation before applying it.
-    gertex::GXMatrix mtx = gertex::get_view_matrix(); // Matrix that stores the accumulated changes.
-
-    guMtxTrans(tmp.mtx, -player_x, -player_y, 50.0f);
-    guMtxConcat(mtx.mtx, tmp.mtx, mtx.mtx);
-
-    float scale = 60.0f;
-    guMtxScale(tmp.mtx, scale, scale, scale);
-    guMtxConcat(mtx.mtx, tmp.mtx, mtx.mtx);
-
-    guMtxRotDeg(tmp.mtx, 'z', 180.0f);
-    guMtxConcat(mtx.mtx, tmp.mtx, mtx.mtx);
-
-    guMtxRotDeg(tmp.mtx, 'y', 180.0f);
-    guMtxConcat(mtx.mtx, tmp.mtx, mtx.mtx);
+    constexpr float scale = 60.0f;
 
     player_model.head_rot.x = std::atan(cur_off_y / 40.0f) * -20.0f;
-    guMtxRotDeg(tmp.mtx, 'x', player_model.head_rot.x * 0.5f);
-    guMtxConcat(mtx.mtx, tmp.mtx, mtx.mtx);
-
     player_model.head_rot.y = std::atan(cur_off_x / 40.0f) * -20.0f;
-    guMtxRotDeg(tmp.mtx, 'y', player_model.head_rot.y * 0.5f);
-    guMtxConcat(mtx.mtx, tmp.mtx, mtx.mtx);
 
-    guMtxTrans(tmp.mtx, 0, -1.62f, 0.0f);
-    guMtxConcat(mtx.mtx, tmp.mtx, mtx.mtx);
+    gertex::use_matrix(gertex::get_view_matrix(), false);
+    gertex::translate(-player_x, -player_y, 50.0f);
+    gertex::scale(scale, scale, scale);
+    gertex::rotate(M_PI, 0, 0, 1);
+    gertex::rotate(M_PI, 0, 1, 0);
+    gertex::rotate(M_PI, 1, 0, 0);
+    gertex::rotate(player_model.head_rot.x * (M_DTOR * 0.5f), 1, 0, 0);
+    gertex::rotate(player_model.head_rot.y * (M_DTOR * 0.5f), 0, 1, 0);
+    gertex::translate(0.0f, -1.62f, 0.0f);
 
     player_model.pose(0);
-
-    gertex::use_matrix(mtx);
 
     use_texture(player_texture);
     player_model.raw_render();

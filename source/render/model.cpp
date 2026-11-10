@@ -93,19 +93,15 @@ void ModelBox::render()
 {
     if (display_list && display_list_size)
     {
-        gertex::GXMatrix pos_mtx = gertex::get_matrix();
         gertex::push_matrix();
-        guMtxApplyTrans(pos_mtx.mtx, pos_mtx.mtx, pos.x / 16, pos.y / 16, pos.z / 16);
-        Mtx rot_mtx;
-        guMtxRotDeg(rot_mtx, 'z', rot.z);
-        guMtxConcat(pos_mtx.mtx, rot_mtx, pos_mtx.mtx);
-        guMtxRotDeg(rot_mtx, 'y', rot.y);
-        guMtxConcat(pos_mtx.mtx, rot_mtx, pos_mtx.mtx);
-        guMtxRotDeg(rot_mtx, 'x', rot.x);
-        guMtxConcat(pos_mtx.mtx, rot_mtx, pos_mtx.mtx);
-        guMtxScaleApply(pos_mtx.mtx, pos_mtx.mtx, -1, -1, -1);
-        gertex::use_matrix(pos_mtx.mtx, true);
-
+        gertex::scale(-1, -1, -1);
+        gertex::translate(pos.x / 16, pos.y / 16, pos.z / 16);
+        if (rot.z != 0.0f)
+            gertex::rotate(rot.z * M_DTOR, 0, 0, 1);
+        if (rot.y != 0.0f)
+            gertex::rotate(rot.y * M_DTOR, 0, 1, 0);
+        if (rot.x != 0.0f)
+            gertex::rotate(rot.x * M_DTOR, 1, 0, 0);
         GX_CallDispList(display_list, display_list_size);
         gertex::pop_matrix();
     }
@@ -162,7 +158,8 @@ void Model::render(float partialTicks, bool transparency)
 
     Transform transform;
     transform.set_rotation(rot);
-    transform.set_position((Vec3f(camera.transform.get_position()) * 2) - render_pos);
+    //transform.set_position((Vec3f(camera.transform.get_position()) * 2) - render_pos);
+    transform.set_position(render_pos);
 
     gertex::use_matrix(camera.apply_transform(transform));
     if (texture)
@@ -209,49 +206,34 @@ void Model::render_handitem(ModelBox *box, item::ItemStack &item, Vec3f offset, 
     guMtxConcat(camera.view, transform.get_matrix(), modelview);
     gertex::use_matrix(modelview, false);
 
-    /*
-    transform_view(gertex::get_view_matrix(), pos + Vec3f(0, 1.5078125F, 0), Vec3f(-1), this->rot, false);
-    */
-    gertex::GXMatrix pos_mtx = gertex::get_matrix();
-    guMtxApplyTrans(pos_mtx.mtx, pos_mtx.mtx, -(box->pos.x) / 16, (box->pos.y) / 16, -(box->pos.z) / 16);
-    Mtx tmp_mtx;
-    guMtxRotDeg(tmp_mtx, 'z', box->rot.z + offset_rot.z);
-    guMtxConcat(pos_mtx.mtx, tmp_mtx, pos_mtx.mtx);
-    guMtxRotDeg(tmp_mtx, 'y', box->rot.y + offset_rot.y + 180);
-    guMtxConcat(pos_mtx.mtx, tmp_mtx, pos_mtx.mtx);
-    guMtxRotDeg(tmp_mtx, 'x', box->rot.x + offset_rot.x);
-    guMtxConcat(pos_mtx.mtx, tmp_mtx, pos_mtx.mtx);
-    guMtxApplyTrans(pos_mtx.mtx, pos_mtx.mtx, -1.0f / 16, 7.0f / 16, 1.0f / 16);
+    gertex::translate(-(box->pos.x) / 16, (box->pos.y) / 16, -(box->pos.z) / 16);
+    gertex::rotate((box->rot.z + offset_rot.z) * M_DTOR, 0, 0, 1);
+    gertex::rotate((box->rot.y + offset_rot.y) * M_DTOR + M_PI, 0, 1, 0);
+    gertex::rotate((box->rot.x + offset_rot.x) * M_DTOR, 1, 0, 0);
+    gertex::translate(-1.0f / 16, 7.0f / 16, 1.0f / 16);
     if (!is_flat(item))
     {
         scale = scale * 0.375f;
-        guMtxApplyTrans(pos_mtx.mtx, pos_mtx.mtx, 0, 3.0f / 16, 3.0f / 16);
-        guMtxRotDeg(tmp_mtx, 'x', -20);
-        guMtxConcat(pos_mtx.mtx, tmp_mtx, pos_mtx.mtx);
-        guMtxRotDeg(tmp_mtx, 'y', -45);
-        guMtxConcat(pos_mtx.mtx, tmp_mtx, pos_mtx.mtx);
-        guMtxApplyScale(pos_mtx.mtx, pos_mtx.mtx, -scale.x, -scale.y, -scale.z);
+        gertex::translate(0, 3.0f / 16, 3.0f / 16);
+        gertex::rotate(-20 * M_DTOR, 1, 0, 0);
+        gertex::rotate(-45 * M_DTOR, 0, 1, 0);
+        gertex::scale(-scale.x, -scale.y, -scale.z);
     }
     else if (item.as_item().tool != item::ToolType::none || item.id == 392) // Fishing rod and tools
     {
-        guMtxApplyTrans(pos_mtx.mtx, pos_mtx.mtx, 0, 2.0f / 16, 5.0f / 16);
-        guMtxApplyScale(pos_mtx.mtx, pos_mtx.mtx, -scale.x, -scale.y, -scale.z);
-        guMtxRotDeg(tmp_mtx, 'y', 90);
-        guMtxConcat(pos_mtx.mtx, tmp_mtx, pos_mtx.mtx);
-        guMtxRotDeg(tmp_mtx, 'z', 45);
-        guMtxConcat(pos_mtx.mtx, tmp_mtx, pos_mtx.mtx);
+        gertex::translate(0, 2.0f / 16, 5.0f / 16);
+        gertex::scale(-scale.x, -scale.y, -scale.z);
+        gertex::rotate(90 * M_DTOR, 0, 1, 0);
+        gertex::rotate(45 * M_DTOR, 0, 0, 1);
     }
     else
     {
         scale = scale * 0.375f;
-        guMtxApplyTrans(pos_mtx.mtx, pos_mtx.mtx, 0, 3.0f / 16, 3.0f / 16);
-        guMtxApplyScale(pos_mtx.mtx, pos_mtx.mtx, scale.x, -scale.y, scale.z);
-        guMtxRotDeg(tmp_mtx, 'x', 90);
-        guMtxConcat(pos_mtx.mtx, tmp_mtx, pos_mtx.mtx);
-        guMtxRotDeg(tmp_mtx, 'z', 180);
-        guMtxConcat(pos_mtx.mtx, tmp_mtx, pos_mtx.mtx);
+        gertex::translate(0, 3.0f / 16, 3.0f / 16);
+        gertex::scale(-scale.x, -scale.y, -scale.z);
+        gertex::rotate(90 * M_DTOR, 1, 0, 0);
+        gertex::rotate(180 * M_DTOR, 0, 0, 1);
     }
-    gertex::use_matrix(pos_mtx.mtx, true);
 
     int texture_index;
 
