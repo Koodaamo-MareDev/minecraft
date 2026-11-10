@@ -1,5 +1,6 @@
 #include "block_list.hpp"
 
+#include <blocks/block_stone.hpp>
 #include <blocks/block_grass.hpp>
 #include <blocks/block_log.hpp>
 #include <blocks/block_sapling.hpp>
@@ -50,7 +51,7 @@ namespace registry
     {
         std::fill(block_list, &block_list[256], nullptr);
         new BlockBase(BlockID::air, 0, Materials::AIR);
-        (new BlockBase(BlockID::stone, 0, Materials::ROCK))->set_hardness(1.5f).set_resistance(10.0f).set_sound_type(BlockSoundType::stone);
+        (new BlockStone(BlockID::stone, 0, Materials::ROCK))->set_hardness(1.5f).set_resistance(10.0f).set_sound_type(BlockSoundType::stone);
         (new BlockGrass(BlockID::grass, 2, Materials::GROUND))->set_hardness(0.6f);
         (new BlockBase(BlockID::dirt, 2, Materials::GROUND))->set_hardness(0.5f).set_sound_type(BlockSoundType::dirt);
         (new BlockBase(BlockID::cobblestone, 16, Materials::ROCK))->set_hardness(2.0f).set_resistance(10.0f).set_sound_type(BlockSoundType::stone);
