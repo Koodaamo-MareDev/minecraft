@@ -240,6 +240,7 @@ void Gui::draw_item(int x, int y, item::ItemStack stack, gertex::GXView &viewpor
         int texture_index = stack.get_texture_index();
         render_single_item(texture_index, false);
     }
+    gertex::set_state(state);
 
     // Draw the item count if it's greater than 1
     if (stack.count > 1)
