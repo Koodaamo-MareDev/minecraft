@@ -58,6 +58,8 @@ void GuiContainer::draw()
 
     // Draw the inventory part of the background
     draw_textured_quad(container_texture, start_x, start_y + container_height - 2, width, inventory_height + 2, 0, 221 - inventory_height / 2, width / 2, 222);
+
+    draw_slots();
 }
 
 void GuiGenericContainer::update()
