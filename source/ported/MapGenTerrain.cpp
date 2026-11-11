@@ -196,7 +196,7 @@ namespace javaport
             float temperature_mixed = (temperature[i] * 0.15f + 0.7f) * inv_mix_factor + biome_noise * mix_factor;
             inv_mix_factor = 0.002f;
             inv_mix_factor = 1.0f - mix_factor;
-            float humidity_mixed = (temperature[i] * 0.15f + 0.5f) * inv_mix_factor + biome_noise * mix_factor;
+            float humidity_mixed = (humidity[i] * 0.15f + 0.5f) * inv_mix_factor + biome_noise * mix_factor;
             float result = 1.0f - (1.0f - temperature_mixed) * (1.0f - temperature_mixed);
             temperature[i] = std::clamp(result, 0.0f, 1.0f);
             humidity[i] = std::clamp(humidity_mixed, 0.0f, 1.0f);
