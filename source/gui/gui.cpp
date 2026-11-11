@@ -117,7 +117,7 @@ void Gui::draw_text(int x, int y, std::string text, GXColor color)
     gertex::set_pos_precision(GX_S16, 0);
 
     // Enable direct colors
-    gertex::set_color_format(0, GX_DIRECT);
+    gertex::set_color_format(1, GX_DIRECT);
 
     use_texture(font_texture);
 
@@ -197,7 +197,7 @@ void Gui::draw_item(int x, int y, item::ItemStack stack, gertex::GXView &viewpor
     GX_SetCullMode(GX_CULL_BACK);
 
     // Enable indexed colors
-    gertex::set_color_format(0, GX_INDEX8);
+    gertex::set_color_format(1, GX_INDEX8);
 
     // Draw the item
     item::Item item = stack.as_item();

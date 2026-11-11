@@ -85,8 +85,8 @@ inline void GX_Vertex(const Vertex &vert, uint8_t face = 3)
     if (!base3d_is_drawing)
         return;
     GX_Position3s16(BASE3D_POS_FRAC * vert.pos.x, BASE3D_POS_FRAC * vert.pos.y, BASE3D_POS_FRAC * vert.pos.z);
-    GX_Color4u8(vert.color_r, vert.color_g, vert.color_b, vert.color_a);
     GX_Color1x8(face);
+    GX_Color4u8(vert.color_r, vert.color_g, vert.color_b, vert.color_a);
     GX_TexCoord2f32(vert.x_uv, vert.y_uv);
 }
 
@@ -96,8 +96,8 @@ inline void GX_VertexLit(const Vertex &vert, uint8_t light, uint8_t face = 3)
     if (!base3d_is_drawing)
         return;
     GX_Position3s16(BASE3D_POS_FRAC * vert.pos.x, BASE3D_POS_FRAC * vert.pos.y, BASE3D_POS_FRAC * vert.pos.z);
-    GX_Color1x8(light);
     GX_Color1x8(face);
+    GX_Color1x8(light);
     GX_TexCoord2f32(vert.x_uv, vert.y_uv);
 }
 
@@ -107,8 +107,8 @@ inline void GX_Vertex16(const Vertex16 &vert, uint8_t face = 3)
     if (!base3d_is_drawing)
         return;
     GX_Position3s16(vert.pos.x, vert.pos.y, vert.pos.z);
-    GX_Color4u8(vert.color_r, vert.color_g, vert.color_b, vert.color_a);
     GX_Color1x8(face);
+    GX_Color4u8(vert.color_r, vert.color_g, vert.color_b, vert.color_a);
     GX_TexCoord2f32(vert.x_uv, vert.y_uv);
 }
 
@@ -118,8 +118,8 @@ inline void GX_VertexLit16(const Vertex16 &vert, uint8_t light, uint8_t face = 3
     if (!base3d_is_drawing)
         return;
     GX_Position3s16(vert.pos.x, vert.pos.y, vert.pos.z);
-    GX_Color1x8(light);
     GX_Color1x8(face);
+    GX_Color1x8(light);
     GX_TexCoord2f32(vert.x_uv, vert.y_uv);
 }
 
@@ -129,8 +129,8 @@ inline void GX_VertexF(const Vertex &vert, uint8_t face = 3)
     if (!base3d_is_drawing)
         return;
     GX_Position3f32(vert.pos.x, vert.pos.y, vert.pos.z);
-    GX_Color4u8(vert.color_r, vert.color_g, vert.color_b, vert.color_a);
     GX_Color1x8(face);
+    GX_Color4u8(vert.color_r, vert.color_g, vert.color_b, vert.color_a);
     GX_TexCoord2f32(vert.x_uv, vert.y_uv);
 }
 
@@ -140,8 +140,8 @@ inline void GX_VertexLitF(const Vertex &vert, uint8_t light, uint8_t face = 3)
     if (!base3d_is_drawing)
         return;
     GX_Position3f32(vert.pos.x, vert.pos.y, vert.pos.z);
-    GX_Color1x8(light);
     GX_Color1x8(face);
+    GX_Color1x8(light);
     GX_TexCoord2f32(vert.x_uv, vert.y_uv);
 }
 /**

@@ -16,5 +16,9 @@ void init_face_normals()
         *elem++ = face;
         *elem++ = 255;
     }
-    GX_SetArray(GX_VA_CLR1, face_colors, 4 * sizeof(uint8_t));
+    GX_SetArray(GX_VA_CLR0, face_colors, 4 * sizeof(uint8_t));
+}
+uint8_t *get_face_colors()
+{
+    return face_colors;
 }

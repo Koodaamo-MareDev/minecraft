@@ -56,6 +56,7 @@ public:
     BufferPass solid{};
     BufferPass transparent{};
     BufferPass colored{};
+    BufferPass colored_transparent{};
     uint16_t visibility_flags = 0;
 
     bool has_solid_fluid = false;

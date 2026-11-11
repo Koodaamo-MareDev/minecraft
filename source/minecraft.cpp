@@ -199,7 +199,7 @@ void MainGameLoop()
         {
             LightMapBlend(mono_lighting ? light_day_mono_rgba : light_day_rgba, mono_lighting ? light_night_mono_rgba : light_night_rgba, light_map, 255 - uint8_t(get_sky_multiplier() * 255));
         }
-        GX_SetArray(GX_VA_CLR0, light_map, 4 * sizeof(u8));
+        GX_SetArray(GX_VA_CLR1, light_map, 4 * sizeof(u8));
         GX_InvVtxCache();
 
         GetInput();
@@ -347,7 +347,7 @@ int main(int argc, char **argv)
         // Initialize the light map for block rendering
         std::memcpy(light_map, light_day_mono_rgba, 1024);
         DCFlushRange(light_map, 1024);
-        GX_SetArray(GX_VA_CLR0, light_map, 4 * sizeof(u8));
+        GX_SetArray(GX_VA_CLR1, light_map, 4 * sizeof(u8));
         GX_InvVtxCache();
 
         // Enter the main menu loop
@@ -558,7 +558,7 @@ void HandleGUI(gertex::GXView &viewport)
     gertex::use_fog(false);
 
     // Enable direct colors
-    gertex::set_color_format(0, GX_DIRECT);
+    gertex::set_color_format(1, GX_DIRECT);
 
     // Draw GUI elements
     GX_SetZMode(GX_TRUE, GX_ALWAYS, GX_TRUE);
@@ -856,7 +856,7 @@ void DrawHUD(gertex::GXView &viewport)
     }
 
     // Enable direct colors
-    gertex::set_color_format(0, GX_DIRECT);
+    gertex::set_color_format(1, GX_DIRECT);
 
     // Draw the hotbar background
     draw_textured_quad(gui_texture, (viewport.width - 364) / 2, corrected_height - 44, 364, 44, 0, 0, 182, 22);
@@ -877,7 +877,7 @@ void DrawHUD(gertex::GXView &viewport)
     gertex::load_pos_matrix();
 
     // Enable direct colors as the previous call to draw_item may have changed the color mode
-    gertex::set_color_format(0, GX_DIRECT);
+    gertex::set_color_format(1, GX_DIRECT);
 
     // Draw the player's health above the hotbar. The texture size is 9x9 but they overlap by 1 pixel.
     int health = current_world->player.health;
@@ -924,7 +924,7 @@ void DrawGUI(gertex::GXView &viewport)
     gertex::load_pos_matrix();
 
     // Enable direct colors
-    gertex::set_color_format(0, GX_DIRECT);
+    gertex::set_color_format(1, GX_DIRECT);
 
     if (!Gui::get()->use_cursor())
         return;

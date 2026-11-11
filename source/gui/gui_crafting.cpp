@@ -44,7 +44,7 @@ void GuiCrafting::draw()
     int start_y = (viewport.aspect_correction * viewport.height - height) / 2;
 
     // Enable direct colors
-    gertex::set_color_format(0, GX_DIRECT);
+    gertex::set_color_format(1, GX_DIRECT);
 
     // Disable backface culling for the background
     GX_SetCullMode(GX_CULL_NONE);

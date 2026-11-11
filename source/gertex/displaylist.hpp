@@ -16,9 +16,9 @@ namespace gertex
         union
         {
             uint8_t r;
-            uint8_t i;
+            uint8_t nrm;
         };
-        uint8_t g, b, a, nrm;
+        uint8_t g, b, a, i;
         unaligned<float> u, v;
     };
 
@@ -28,9 +28,9 @@ namespace gertex
         union
         {
             uint8_t r;
-            uint8_t i;
+            uint8_t nrm;
         };
-        uint8_t g, b, a, nrm;
+        uint8_t g, b, a, i;
         unaligned<float> u, v;
     };
 
@@ -65,7 +65,7 @@ namespace gertex
             if (size() + attrib_size > capacity())
                 throw std::overflow_error("DisplayList overflow");
             std::memcpy(ptr, &t, start_copy_len);
-            std::memcpy(&ptr[start_copy_len], &t.nrm, 9);
+            std::memcpy(&ptr[start_copy_len], &t.i, 9);
             ptr += attrib_size;
         }
 
@@ -167,7 +167,7 @@ namespace gertex
             while (this->read_ptr < this->ptr)
             {
                 std::memcpy(&t, this->read_ptr, this->start_copy_len);
-                std::memcpy(&t.nrm, &this->read_ptr[this->start_copy_len], 9);
+                std::memcpy(&t.i, &this->read_ptr[this->start_copy_len], 9);
                 this->read_ptr += this->attrib_size;
                 I::put(t);
             }
@@ -189,7 +189,7 @@ namespace gertex
             for (int i = 0; i < count; i++)
                 wgPipe->U8 = *p++;
 
-            wgPipe->U8 = t.nrm;
+            wgPipe->U8 = t.i;
             wgPipe->F32 = t.u;
             wgPipe->F32 = t.v;
         }
@@ -210,7 +210,7 @@ namespace gertex
             for (int i = 0; i < count; i++)
                 wgPipe->U8 = *p++;
 
-            wgPipe->U8 = t.nrm;
+            wgPipe->U8 = t.i;
             wgPipe->F32 = t.u;
             wgPipe->F32 = t.v;
         }

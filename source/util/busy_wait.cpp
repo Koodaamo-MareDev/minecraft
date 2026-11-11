@@ -21,7 +21,7 @@ static void draw_busy_gui()
     // Use 0 fractional bits for the position data, because we're drawing in pixel space
     gertex::set_pos_precision(GX_S16, 0);
     // Enable direct colors
-    gertex::set_color_format(0, GX_DIRECT);
+    gertex::set_color_format(1, GX_DIRECT);
     // Turn alpha updates on
     GX_SetAlphaUpdate(GX_TRUE);
     // Disable depth testing for GUI elements

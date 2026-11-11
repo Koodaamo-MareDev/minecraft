@@ -14,8 +14,6 @@ namespace javaport
     class MapGenTerrain : public MapGenBase
     {
     private:
-        std::vector<float> temperature = std::vector<float>(256, 1.0f);
-        std::vector<float> humidity = std::vector<float>(256, 1.0f);
         std::vector<float> biome = std::vector<float>(256, 1.0f);
         std::vector<const Biome *> biome_lookup = std::vector<const Biome *>(256, nullptr);
 
@@ -32,6 +30,8 @@ namespace javaport
         NoiseGeneratorOctaves2 biome_noise_generator;
 
     public:
+        std::vector<float> temperature = std::vector<float>(256, 1.0f);
+        std::vector<float> humidity = std::vector<float>(256, 1.0f);
         MapGenTerrain(Random rng, int64_t world_seed) : depth_noise_generator(rng, 16),
                                                         terrain_offset_generator(rng, 16),
                                                         selector_noise_generator(rng, 8),

@@ -48,7 +48,7 @@ void GuiContainer::draw()
     int start_y = (viewport.aspect_correction * viewport.height - height) / 2;
 
     // Enable direct colors
-    gertex::set_color_format(0, GX_DIRECT);
+    gertex::set_color_format(1, GX_DIRECT);
 
     // Disable backface culling for the background
     GX_SetCullMode(GX_CULL_NONE);
@@ -271,7 +271,7 @@ void GuiGenericContainer::draw_slots()
     if (highlighted_slot)
     {
         // Enable direct colors
-        gertex::set_color_format(0, GX_DIRECT);
+        gertex::set_color_format(1, GX_DIRECT);
 
         draw_colored_quad(highlighted_slot->x, highlighted_slot->y, 32, 32, 255, 255, 255, 128);
     }
@@ -282,7 +282,7 @@ void GuiGenericContainer::draw_slots()
         GX_SetCullMode(GX_CULL_BACK);
 
         // Enable indexed colors
-        gertex::set_color_format(0, GX_INDEX8);
+        gertex::set_color_format(1, GX_INDEX8);
 
         // Draw the item in hand
         draw_item(cursor_x - 16, cursor_y - 16, item_in_hand, viewport);

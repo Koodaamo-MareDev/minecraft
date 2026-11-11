@@ -1,10 +1,12 @@
 #include "block_grass.hpp"
 
 #include <world/world.hpp>
+#include <render/render_blocks.hpp>
 #include <registry/block_list.hpp>
 
 BlockGrass::BlockGrass(uint16_t id, uint8_t texture_index, Materials material) : BlockBase(id, texture_index, material)
 {
+    data.render_func = render_grass;
 }
 
 uint8_t BlockGrass::texture_index(World *world, const Vec3i &pos, uint8_t face)
@@ -13,13 +15,13 @@ uint8_t BlockGrass::texture_index(World *world, const Vec3i &pos, uint8_t face)
     if (face == +BlockFace::NY)
         return 2;
     if (face == +BlockFace::PY)
-        return 203;
+        return 0;
 
     // Check if it's snowy on its sides
     if (world->get_meta_at(pos) == 1)
         return 68;
 
-    return 202;
+    return 3;
 }
 
 void BlockGrass::on_random_tick(World *world, const Vec3i &pos, javaport::Random &random)
@@ -60,4 +62,9 @@ void BlockGrass::on_random_tick(World *world, const Vec3i &pos, javaport::Random
 uint16_t BlockGrass::drop_id(uint16_t meta, javaport::Random &random)
 {
     return +BlockID::dirt;
+}
+
+bool BlockGrass::colored()
+{
+    return true;
 }

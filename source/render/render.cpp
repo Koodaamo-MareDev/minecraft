@@ -471,7 +471,7 @@ void render_single_block_at(BlockState &selected_block, const Vec3i &pos, uint8_
 {
     gertex::GXState state = gertex::get_state();
     gertex::set_pos_precision(GX_S16, frac_bits);
-    gertex::set_color_format(0, GX_INDEX8);
+    gertex::set_color_format(1, GX_INDEX8);
 
     gertex::DisplayListBuffered16 list(128, VERTEX_ATTR_LENGTH);
     list.begin(GX_QUADS);
@@ -650,12 +650,12 @@ void draw_particles(Camera &camera, Particle *particles, int count)
         if (t == PTYPE_BLOCK_BREAK || t == PTYPE_GENERIC)
         {
             // Enable indexed colors
-            gertex::set_color_format(0, GX_INDEX8);
+            gertex::set_color_format(1, GX_INDEX8);
         }
         else if (t == PTYPE_TINY_SMOKE)
         {
             // Enable direct colors
-            gertex::set_color_format(0, GX_DIRECT);
+            gertex::set_color_format(1, GX_DIRECT);
         }
 
         use_texture(t == 0 ? terrain_texture : particles_texture);
@@ -1115,7 +1115,7 @@ void draw_sky()
     float sky_alpha = get_sky_multiplier();
     if (sky_alpha > 0.0f)
     {
-        gertex::set_color_format(0, GX_DIRECT);
+        gertex::set_color_format(1, GX_DIRECT);
 
         // Use short vertex positions with no fractional bits
         gertex::set_pos_precision(GX_S16, 0);
@@ -1159,7 +1159,7 @@ void draw_sky()
     gertex::set_pos_precision(GX_S16, BASE3D_POS_FRAC_BITS);
 
     // Prepare rendering the celestial bodies
-    gertex::set_color_format(0, GX_DIRECT);
+    gertex::set_color_format(1, GX_DIRECT);
 
     Transform star_transform;
     star_transform.set_position(camera.transform.get_position());

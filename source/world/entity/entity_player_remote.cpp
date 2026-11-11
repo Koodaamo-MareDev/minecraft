@@ -39,7 +39,7 @@ void EntityPlayerMp::render(float partial_ticks, bool transparency)
         gertex::use_fog(false);
 
         // Enable direct colors
-        gertex::set_color_format(0, GX_DIRECT);
+        gertex::set_color_format(1, GX_DIRECT);
 
         // Render through walls
         GX_SetZMode(GX_FALSE, GX_ALWAYS, GX_FALSE);

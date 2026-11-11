@@ -150,7 +150,7 @@ namespace gertex
         GXView view = GXView();
         GXFog fog = {false, GXFogType::none, 0.0f, 0.0f, CAMERA_NEAR, CAMERA_FAR, GXColor{0, 0, 0, 0xFF}};
         GXBlendMode blend_mode = GXBlendMode::none;
-        uint8_t color_formats[2] = {GX_NONE, GX_INDEX8};
+        uint8_t color_formats[2] = {GX_INDEX8, GX_NONE};
         GXVertexFormat vertex_format = GXVertexFormat();
         GXColor color_multiply = {0xFF, 0xFF, 0xFF, 0xFF};
         GXColor color_add = {0, 0, 0, 0xFF};

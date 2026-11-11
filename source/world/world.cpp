@@ -875,6 +875,7 @@ void World::draw_scene(bool opaque)
     use_texture(terrain_texture);
 
     gertex::set_color_format(0, GX_INDEX8);
+    gertex::set_color_format(1, GX_INDEX8);
     gertex::set_pos_precision(GX_S16, BASE3D_POS_FRAC_BITS);
 
     std::deque<std::pair<Section *, VBO *>> sections_to_draw;
@@ -892,6 +893,8 @@ void World::draw_scene(bool opaque)
                     Section &current = chunk->sections[j];
                     if (current.visible && current.solid.cached)
                         sections_to_draw.push_back(std::make_pair(&current, &current.solid.cached));
+                    if (current.visible && current.colored.cached)
+                        colored_sections_to_draw.push_back(std::make_pair(&current, &current.colored.cached));
                 }
             }
         }
@@ -908,8 +911,8 @@ void World::draw_scene(bool opaque)
                     Section &current = chunk->sections[j];
                     if (current.visible && current.transparent.cached)
                         sections_to_draw.push_back(std::make_pair(&current, &current.transparent.cached));
-                    if (current.visible && current.colored.cached)
-                        colored_sections_to_draw.push_back(std::make_pair(&current, &current.colored.cached));
+                    if (current.visible && current.colored_transparent.cached)
+                        colored_sections_to_draw.push_back(std::make_pair(&current, &current.colored_transparent.cached));
                 }
             }
         }
@@ -938,6 +941,7 @@ void World::draw_scene(bool opaque)
     {
         gertex::GXState state = gertex::get_state();
         gertex::set_color_format(0, GX_DIRECT);
+        gertex::set_color_format(1, GX_INDEX8);
         for (std::pair<Section *, VBO *> &pair : colored_sections_to_draw)
         {
             Section *&sect = pair.first;
@@ -1002,7 +1006,7 @@ void World::draw_scene(bool opaque)
     // Draw block outlines
     if (!opaque && player.raycast_target_found)
     {
-        gertex::set_color_format(0, GX_DIRECT);
+        gertex::set_color_format(1, GX_DIRECT);
 
         GX_SetZMode(GX_TRUE, GX_LEQUAL, GX_TRUE);
         Vec3f outline_pos = player.raycast_target_pos;
@@ -1049,7 +1053,7 @@ void World::draw_selected_block()
     }
 
     // Enable indexed colors
-    gertex::set_color_format(0, GX_INDEX8);
+    gertex::set_color_format(1, GX_INDEX8);
 
     // Specify the selected block offset
     Vec3f selectedBlockPos = Vec3f(+.625f, -.75f, -.75f) + Vec3f(-player.view_bob_screen_offset.x, player.view_bob_screen_offset.y, 0);
@@ -1610,7 +1614,7 @@ void World::set_hell(bool hell)
     {
         // Set the light map to the nether light map
         memcpy(light_map, light_nether_rgba, 1024); // 256 * 4
-        GX_SetArray(GX_VA_CLR0, light_map, 4 * sizeof(u8));
+        GX_SetArray(GX_VA_CLR1, light_map, 4 * sizeof(u8));
         GX_InvVtxCache();
     }
 

@@ -51,8 +51,8 @@ namespace registry
     {
         std::fill(block_list, &block_list[256], nullptr);
         new BlockBase(BlockID::air, 0, Materials::AIR);
-        (new BlockStone(BlockID::stone, 0, Materials::ROCK))->set_hardness(1.5f).set_resistance(10.0f).set_sound_type(BlockSoundType::stone);
-        (new BlockGrass(BlockID::grass, 2, Materials::GROUND))->set_hardness(0.6f);
+        (new BlockStone(BlockID::stone, 1, Materials::ROCK))->set_hardness(1.5f).set_resistance(10.0f).set_sound_type(BlockSoundType::stone);
+        (new BlockGrass(BlockID::grass, 0, Materials::GROUND))->set_hardness(0.6f);
         (new BlockBase(BlockID::dirt, 2, Materials::GROUND))->set_hardness(0.5f).set_sound_type(BlockSoundType::dirt);
         (new BlockBase(BlockID::cobblestone, 16, Materials::ROCK))->set_hardness(2.0f).set_resistance(10.0f).set_sound_type(BlockSoundType::stone);
         (new BlockBase(BlockID::planks, 4, Materials::WOOD))->set_hardness(2.0f).set_resistance(5.0f).set_sound_type(BlockSoundType::wood);
@@ -116,14 +116,14 @@ namespace registry
         (new BlockBase(BlockID::stone_stairs, 16, Materials::ROCK))->set_hardness(2.0f).set_sound_type(BlockSoundType::stone);
         (new BlockSign(BlockID::wall_sign, 4, false))->set_hardness(1.0f).set_sound_type(BlockSoundType::wood);
         (new BlockBase(BlockID::lever, 16, Materials::CIRCUITS))->set_hardness(0.4f).set_sound_type(BlockSoundType::stone);
-        (new BlockBase(BlockID::stone_pressure_plate, 0, Materials::CIRCUITS))->set_hardness(0.5f).set_sound_type(BlockSoundType::stone);
+        (new BlockBase(BlockID::stone_pressure_plate, 1, Materials::CIRCUITS))->set_hardness(0.5f).set_sound_type(BlockSoundType::stone);
         (new BlockDoor(BlockID::iron_door, Materials::IRON))->set_hardness(5.0f).set_sound_type(BlockSoundType::metal);
         (new BlockBase(BlockID::wooden_pressure_plate, 4, Materials::CIRCUITS))->set_hardness(0.5f).set_sound_type(BlockSoundType::wood);
         (new BlockOre(BlockID::redstone_ore, 51))->set_hardness(3.0f).set_resistance(5.0f).set_sound_type(BlockSoundType::stone);
         (new BlockOre(BlockID::lit_redstone_ore, 52))->set_hardness(3.0f).set_resistance(5.0f).set_light_luminance(9).set_sound_type(BlockSoundType::stone);
         (new BlockRedstoneTorch(BlockID::unlit_redstone_torch, 115, false))->set_hardness(0.0f).set_sound_type(BlockSoundType::wood);
         (new BlockRedstoneTorch(BlockID::redstone_torch, 99, true))->set_hardness(0.0f).set_light_luminance(7).set_sound_type(BlockSoundType::wood);
-        (new BlockButton(BlockID::stone_button, 0))->set_hardness(0.5f).set_sound_type(BlockSoundType::stone);
+        (new BlockButton(BlockID::stone_button, 1))->set_hardness(0.5f).set_sound_type(BlockSoundType::stone);
         (new BlockSnowLayer(BlockID::snow_layer, 66, Materials::SNOW_LAYER))->set_hardness(0.1f).set_sound_type(BlockSoundType::cloth);
         (new BlockIce(BlockID::ice, 67, Materials::ICE))->set_hardness(0.5f).set_light_opacity(3).set_sound_type(BlockSoundType::glass);
         (new BlockBase(BlockID::snow_block, 66, Materials::SNOW))->set_hardness(0.2f).set_sound_type(BlockSoundType::cloth);

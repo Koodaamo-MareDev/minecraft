@@ -37,7 +37,6 @@ struct Frustum
     Plane planes[6]; // Six planes of the frustum
 };
 
-
 class World;
 
 extern World *render_world;
@@ -49,6 +48,8 @@ Camera &get_camera();
 void update_textures();
 
 void use_texture(GXTexObj &texture);
+
+void get_face(Vec3i pos, uint8_t face, uint32_t texture_index, BlockState *block, uint8_t min_y, uint8_t max_y, gertex::Vertex16 *out_vertices, uint8_t *out_lighting, uint8_t *out_ao);
 
 int render_face(gertex::DisplayList<gertex::Vertex16> *list, Vec3i pos, uint8_t face, uint32_t texture_index, BlockState *block = nullptr, uint8_t min_y = 0, uint8_t max_y = 16);
 

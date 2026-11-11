@@ -752,7 +752,7 @@ void Chunk::read()
 
 bool Section::stable()
 {
-    return this->solid.is_same() && this->transparent.is_same() && this->colored.is_same();
+    return this->solid.is_same() && this->transparent.is_same() && this->colored.is_same() && this->colored_transparent.is_same();
 }
 
 void Section::refresh()
@@ -760,11 +760,12 @@ void Section::refresh()
     this->solid.refresh();
     this->transparent.refresh();
     this->colored.refresh();
+    this->colored_transparent.refresh();
 }
 
 size_t Section::size()
 {
-    return sizeof(*this) + this->solid.size() + this->transparent.size() + this->colored.size();
+    return sizeof(*this) + this->solid.size() + this->transparent.size() + this->colored.size() + this->colored_transparent.size();
 }
 
 void Section::clear()
@@ -772,4 +773,5 @@ void Section::clear()
     this->solid.clear();
     this->transparent.clear();
     this->colored.clear();
+    this->colored_transparent.clear();
 }

@@ -151,7 +151,7 @@ void draw_text_3d(Vec3f pos, std::string text, GXColor color)
     Vec3f right_vec = -angles_to_vector(0, cam_rot.y + 90);
     Vec3f up_vec = -angles_to_vector(cam_rot.x + 90, cam_rot.y);
 
-    gertex::set_color_format(0, GX_DIRECT);
+    gertex::set_color_format(1, GX_DIRECT);
     gertex::set_pos_precision(GX_F32, 0);
 
     use_texture(font_texture);
@@ -232,7 +232,7 @@ int fill_screen_texture(GXTexObj &texture, gertex::GXView &view, vfloat_t u1, vf
 {
     gertex::GXState state = gertex::get_state();
     gertex::set_pos_precision(GX_S16, 0);
-    gertex::set_color_format(0, GX_DIRECT);
+    gertex::set_color_format(1, GX_DIRECT);
 
     use_texture(texture);
     float scale_u = 1.;// / GX_GetTexObjWidth(&texture);

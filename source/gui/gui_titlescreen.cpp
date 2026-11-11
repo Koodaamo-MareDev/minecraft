@@ -79,7 +79,7 @@ void GuiTitleScreen::draw()
     Gui::draw_buttons();
 
     gertex::GXState state = gertex::get_state();
-    gertex::set_color_format(0, GX_INDEX8);
+    gertex::set_color_format(1, GX_INDEX8);
     gertex::set_pos_precision(GX_S16, BASE3D_POS_FRAC_BITS);
 
     // We want to render the blocks in perspective mode
