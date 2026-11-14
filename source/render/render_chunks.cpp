@@ -17,7 +17,6 @@ namespace ChunkRenderer
 {
     void render_section(Section &section, bool transparent, VBO &section_vbo)
     {
-        if (transparent)
         {
             gertex::DisplayList<gertex::Vertex16> colored_list(64000, VERTEX_ATTR_LENGTH_DIRECTCOLOR);
             uint16_t quad_vertices = render_section_colored(&colored_list, section, transparent, 64000U);
@@ -27,21 +26,16 @@ namespace ChunkRenderer
             uint8_t *colored_displist_buf = colored_list.build();
             DCFlushRange(colored_displist_buf, colored_displist_size);
             Lock lock(render_mutex);
-            section.colored_transparent.uncached.buffer = colored_displist_buf;
-            section.colored_transparent.uncached.length = colored_displist_size;
-        }
-        else
-        {
-            gertex::DisplayList<gertex::Vertex16> colored_list(64000, VERTEX_ATTR_LENGTH_DIRECTCOLOR);
-            uint16_t quad_vertices = render_section_colored(&colored_list, section, transparent, 64000U);
-            std::memcpy(&colored_list.buffer[1], &quad_vertices, 2);
-
-            size_t colored_displist_size = colored_list.aligned_size();
-            uint8_t *colored_displist_buf = colored_list.build();
-            DCFlushRange(colored_displist_buf, colored_displist_size);
-            Lock lock(render_mutex);
-            section.colored.uncached.buffer = colored_displist_buf;
-            section.colored.uncached.length = colored_displist_size;
+            if (transparent)
+            {
+                section.colored_transparent.uncached.buffer = colored_displist_buf;
+                section.colored_transparent.uncached.length = colored_displist_size;
+            }
+            else
+            {
+                section.colored.uncached.buffer = colored_displist_buf;
+                section.colored.uncached.length = colored_displist_size;
+            }
         }
 
         gertex::DisplayList<gertex::Vertex16> list(64000, VERTEX_ATTR_LENGTH);
