@@ -43,6 +43,19 @@ void EntityExplosiveBlock::render(float partial_ticks, bool transparency)
     Transform block_transform;
     block_transform.set_position(get_position(partial_ticks));
 
+    constexpr float inflate_multiplier = 1.5f;
+    constexpr uint16_t inflate_ticks = 5;
+
+    if (fuse <= inflate_ticks)
+    {
+        const float progress =
+            (inflate_ticks - fuse + partial_ticks) / inflate_ticks;
+
+        const float inflate_amount =
+            1.0f + (inflate_multiplier - 1.0f) * progress;
+
+        block_transform.set_scale({inflate_amount, inflate_amount, inflate_amount});
+    }
     gertex::use_matrix(get_camera().apply_transform(block_transform));
 
     if ((fuse / 5) % 2 == 1)
