@@ -20,6 +20,7 @@ int render_cactus(gertex::DisplayList<ShortLitIndexed> *list, BlockState *block,
 int render_door(gertex::DisplayList<ShortLitIndexed> *list, BlockState *block, const Vec3i &pos);
 int render_cross(gertex::DisplayList<ShortLitIndexed> *list, BlockState *block, const Vec3i &pos);
 int render_slab(gertex::DisplayList<ShortLitIndexed> *list, BlockState *block, const Vec3i &pos);
+int render_leaves(gertex::DisplayList<ShortLitColored> *list, BlockState *block, const Vec3i &pos);
 int render_grass(gertex::DisplayList<ShortLitColored> *list, BlockState *block, const Vec3i &pos);
 int render_wire(gertex::DisplayList<ShortLitColored> *list, BlockState *block, const Vec3i &pos);
 int render_repeater(gertex::DisplayList<ShortLitIndexed> *list, BlockState *block, const Vec3i &pos);

@@ -1,5 +1,6 @@
 #include "block_leaves.hpp"
 
+#include <render/render_blocks.hpp>
 #include <block/blocks.hpp>
 #include <world/world.hpp>
 #include <world/chunk_cache.hpp>
@@ -7,11 +8,17 @@
 BlockLeaves::BlockLeaves(uint16_t id, uint8_t texture_index) : BlockBase(id, texture_index, Materials::LEAVES)
 {
     data.sound_type = BlockSoundType::grass;
+    data.render_func_colored = render_leaves;
 }
 
 bool BlockLeaves::is_opaque()
 {
     return false;
+}
+
+bool BlockLeaves::colored()
+{
+    return true;
 }
 
 bool BlockLeaves::should_render_side(World *world, const Vec3i &pos, uint8_t face)
@@ -22,10 +29,8 @@ bool BlockLeaves::should_render_side(World *world, const Vec3i &pos, uint8_t fac
 uint8_t BlockLeaves::face_texture_index(uint8_t face, uint8_t meta)
 {
     if (meta == 1)
-        return 219 + render_fast_leaves;
-    if (meta == 2)
-        return 52 + render_fast_leaves;
-    return 186 + render_fast_leaves;
+        return 132 + render_fast_leaves;
+    return 52 + render_fast_leaves;
 }
 
 void BlockLeaves::on_removed(World *world, const Vec3i &pos)

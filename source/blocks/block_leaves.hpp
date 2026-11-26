@@ -8,6 +8,7 @@ public:
     BlockLeaves(uint16_t id, uint8_t texture_index);
 
     virtual bool is_opaque() override;
+    virtual bool colored() override;
     virtual bool should_render_side(World *world, const Vec3i &pos, uint8_t face) override;
     virtual uint8_t face_texture_index(uint8_t face, uint8_t meta) override;
 

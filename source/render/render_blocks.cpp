@@ -158,28 +158,28 @@ int render_torch_with_angle(gertex::DisplayList<ShortLitIndexed> *list, BlockSta
     uint32_t texture_index = get_default_texture_index(block->blockid);
 
     // Negative X side
-    list->put(ShortLitIndexed{.x = int16_t(-2 + vertex_pos.x * 32 + ax * 16), int16_t(vertex_pos.y * 32 - 16), int16_t(vertex_pos.z * 32 - 16 + az * 16),  .l = lighting, .i = FACE_NX, .u = float(TEXTURE_NX(texture_index)), .v = float(TEXTURE_PY(texture_index))});
-    list->put(ShortLitIndexed{.x = int16_t(-2 + vertex_pos.x * 32), int16_t(vertex_pos.y * 32 + 16), int16_t(vertex_pos.z * 32 - 16),  .l = lighting, .i = FACE_NX, .u = float(TEXTURE_NX(texture_index)), .v = float(TEXTURE_NY(texture_index))});
-    list->put(ShortLitIndexed{.x = int16_t(-2 + vertex_pos.x * 32), int16_t(vertex_pos.y * 32 + 16), int16_t(vertex_pos.z * 32 + 16),  .l = lighting, .i = FACE_NX, .u = float(TEXTURE_PX(texture_index)), .v = float(TEXTURE_NY(texture_index))});
-    list->put(ShortLitIndexed{.x = int16_t(-2 + vertex_pos.x * 32 + ax * 16), int16_t(vertex_pos.y * 32 - 16), int16_t(vertex_pos.z * 32 + 16 + az * 16),  .l = lighting, .i = FACE_NX, .u = float(TEXTURE_PX(texture_index)), .v = float(TEXTURE_PY(texture_index))});
+    list->put(ShortLitIndexed{.x = int16_t(-2 + vertex_pos.x * 32 + ax * 16), int16_t(vertex_pos.y * 32 - 16), int16_t(vertex_pos.z * 32 - 16 + az * 16), .l = lighting, .i = FACE_NX, .u = float(TEXTURE_NX(texture_index)), .v = float(TEXTURE_PY(texture_index))});
+    list->put(ShortLitIndexed{.x = int16_t(-2 + vertex_pos.x * 32), int16_t(vertex_pos.y * 32 + 16), int16_t(vertex_pos.z * 32 - 16), .l = lighting, .i = FACE_NX, .u = float(TEXTURE_NX(texture_index)), .v = float(TEXTURE_NY(texture_index))});
+    list->put(ShortLitIndexed{.x = int16_t(-2 + vertex_pos.x * 32), int16_t(vertex_pos.y * 32 + 16), int16_t(vertex_pos.z * 32 + 16), .l = lighting, .i = FACE_NX, .u = float(TEXTURE_PX(texture_index)), .v = float(TEXTURE_NY(texture_index))});
+    list->put(ShortLitIndexed{.x = int16_t(-2 + vertex_pos.x * 32 + ax * 16), int16_t(vertex_pos.y * 32 - 16), int16_t(vertex_pos.z * 32 + 16 + az * 16), .l = lighting, .i = FACE_NX, .u = float(TEXTURE_PX(texture_index)), .v = float(TEXTURE_PY(texture_index))});
 
     // Positive X side
-    list->put(ShortLitIndexed{.x = int16_t(+2 + vertex_pos.x * 32 + ax * 16), int16_t(vertex_pos.y * 32 + -16), int16_t(vertex_pos.z * 32 + 16 + az * 16),  .l = lighting, .i = FACE_PX, .u = float(TEXTURE_PX(texture_index)), .v = float(TEXTURE_PY(texture_index))});
-    list->put(ShortLitIndexed{.x = int16_t(+2 + vertex_pos.x * 32), int16_t(vertex_pos.y * 32 + 16), int16_t(vertex_pos.z * 32 + 16),  .l = lighting, .i = FACE_PX, .u = float(TEXTURE_PX(texture_index)), .v = float(TEXTURE_NY(texture_index))});
-    list->put(ShortLitIndexed{.x = int16_t(+2 + vertex_pos.x * 32), int16_t(vertex_pos.y * 32 + 16), int16_t(vertex_pos.z * 32 - 16),  .l = lighting, .i = FACE_PX, .u = float(TEXTURE_NX(texture_index)), .v = float(TEXTURE_NY(texture_index))});
-    list->put(ShortLitIndexed{.x = int16_t(+2 + vertex_pos.x * 32 + ax * 16), int16_t(vertex_pos.y * 32 + -16), int16_t(vertex_pos.z * 32 - 16 + az * 16),  .l = lighting, .i = FACE_PX, .u = float(TEXTURE_NX(texture_index)), .v = float(TEXTURE_PY(texture_index))});
+    list->put(ShortLitIndexed{.x = int16_t(+2 + vertex_pos.x * 32 + ax * 16), int16_t(vertex_pos.y * 32 + -16), int16_t(vertex_pos.z * 32 + 16 + az * 16), .l = lighting, .i = FACE_PX, .u = float(TEXTURE_PX(texture_index)), .v = float(TEXTURE_PY(texture_index))});
+    list->put(ShortLitIndexed{.x = int16_t(+2 + vertex_pos.x * 32), int16_t(vertex_pos.y * 32 + 16), int16_t(vertex_pos.z * 32 + 16), .l = lighting, .i = FACE_PX, .u = float(TEXTURE_PX(texture_index)), .v = float(TEXTURE_NY(texture_index))});
+    list->put(ShortLitIndexed{.x = int16_t(+2 + vertex_pos.x * 32), int16_t(vertex_pos.y * 32 + 16), int16_t(vertex_pos.z * 32 - 16), .l = lighting, .i = FACE_PX, .u = float(TEXTURE_NX(texture_index)), .v = float(TEXTURE_NY(texture_index))});
+    list->put(ShortLitIndexed{.x = int16_t(+2 + vertex_pos.x * 32 + ax * 16), int16_t(vertex_pos.y * 32 + -16), int16_t(vertex_pos.z * 32 - 16 + az * 16), .l = lighting, .i = FACE_PX, .u = float(TEXTURE_NX(texture_index)), .v = float(TEXTURE_PY(texture_index))});
 
     // Negative Z side
-    list->put(ShortLitIndexed{.x = int16_t(+16 + vertex_pos.x * 32 + ax * 16), int16_t(vertex_pos.y * 32 + -16), int16_t(vertex_pos.z * 32 - 2 + az * 16),  .l = lighting, .i = FACE_NZ, .u = float(TEXTURE_PX(texture_index)), .v = float(TEXTURE_PY(texture_index))});
-    list->put(ShortLitIndexed{.x = int16_t(+16 + vertex_pos.x * 32), int16_t(vertex_pos.y * 32 + 16), int16_t(vertex_pos.z * 32 - 2),  .l = lighting, .i = FACE_NZ, .u = float(TEXTURE_PX(texture_index)), .v = float(TEXTURE_NY(texture_index))});
-    list->put(ShortLitIndexed{.x = int16_t(-16 + vertex_pos.x * 32), int16_t(vertex_pos.y * 32 + 16), int16_t(vertex_pos.z * 32 - 2),  .l = lighting, .i = FACE_NZ, .u = float(TEXTURE_NX(texture_index)), .v = float(TEXTURE_NY(texture_index))});
-    list->put(ShortLitIndexed{.x = int16_t(-16 + vertex_pos.x * 32 + ax * 16), int16_t(vertex_pos.y * 32 + -16), int16_t(vertex_pos.z * 32 - 2 + az * 16),  .l = lighting, .i = FACE_NZ, .u = float(TEXTURE_NX(texture_index)), .v = float(TEXTURE_PY(texture_index))});
+    list->put(ShortLitIndexed{.x = int16_t(+16 + vertex_pos.x * 32 + ax * 16), int16_t(vertex_pos.y * 32 + -16), int16_t(vertex_pos.z * 32 - 2 + az * 16), .l = lighting, .i = FACE_NZ, .u = float(TEXTURE_PX(texture_index)), .v = float(TEXTURE_PY(texture_index))});
+    list->put(ShortLitIndexed{.x = int16_t(+16 + vertex_pos.x * 32), int16_t(vertex_pos.y * 32 + 16), int16_t(vertex_pos.z * 32 - 2), .l = lighting, .i = FACE_NZ, .u = float(TEXTURE_PX(texture_index)), .v = float(TEXTURE_NY(texture_index))});
+    list->put(ShortLitIndexed{.x = int16_t(-16 + vertex_pos.x * 32), int16_t(vertex_pos.y * 32 + 16), int16_t(vertex_pos.z * 32 - 2), .l = lighting, .i = FACE_NZ, .u = float(TEXTURE_NX(texture_index)), .v = float(TEXTURE_NY(texture_index))});
+    list->put(ShortLitIndexed{.x = int16_t(-16 + vertex_pos.x * 32 + ax * 16), int16_t(vertex_pos.y * 32 + -16), int16_t(vertex_pos.z * 32 - 2 + az * 16), .l = lighting, .i = FACE_NZ, .u = float(TEXTURE_NX(texture_index)), .v = float(TEXTURE_PY(texture_index))});
 
     // Positive Z side
-    list->put(ShortLitIndexed{.x = int16_t(-16 + vertex_pos.x * 32 + ax * 16), int16_t(vertex_pos.y * 32 + -16), int16_t(vertex_pos.z * 32 + 2 + az * 16),  .l = lighting, .i = FACE_PZ, .u = float(TEXTURE_NX(texture_index)), .v = float(TEXTURE_PY(texture_index))});
-    list->put(ShortLitIndexed{.x = int16_t(-16 + vertex_pos.x * 32), int16_t(vertex_pos.y * 32 + 16), int16_t(vertex_pos.z * 32 + 2),  .l = lighting, .i = FACE_PZ, .u = float(TEXTURE_NX(texture_index)), .v = float(TEXTURE_NY(texture_index))});
-    list->put(ShortLitIndexed{.x = int16_t(+16 + vertex_pos.x * 32), int16_t(vertex_pos.y * 32 + 16), int16_t(vertex_pos.z * 32 + 2),  .l = lighting, .i = FACE_PZ, .u = float(TEXTURE_PX(texture_index)), .v = float(TEXTURE_NY(texture_index))});
-    list->put(ShortLitIndexed{.x = int16_t(+16 + vertex_pos.x * 32 + ax * 16), int16_t(vertex_pos.y * 32 + -16), int16_t(vertex_pos.z * 32 + 2 + az * 16),  .l = lighting, .i = FACE_PZ, .u = float(TEXTURE_PX(texture_index)), .v = float(TEXTURE_PY(texture_index))});
+    list->put(ShortLitIndexed{.x = int16_t(-16 + vertex_pos.x * 32 + ax * 16), int16_t(vertex_pos.y * 32 + -16), int16_t(vertex_pos.z * 32 + 2 + az * 16), .l = lighting, .i = FACE_PZ, .u = float(TEXTURE_NX(texture_index)), .v = float(TEXTURE_PY(texture_index))});
+    list->put(ShortLitIndexed{.x = int16_t(-16 + vertex_pos.x * 32), int16_t(vertex_pos.y * 32 + 16), int16_t(vertex_pos.z * 32 + 2), .l = lighting, .i = FACE_PZ, .u = float(TEXTURE_NX(texture_index)), .v = float(TEXTURE_NY(texture_index))});
+    list->put(ShortLitIndexed{.x = int16_t(+16 + vertex_pos.x * 32), int16_t(vertex_pos.y * 32 + 16), int16_t(vertex_pos.z * 32 + 2), .l = lighting, .i = FACE_PZ, .u = float(TEXTURE_PX(texture_index)), .v = float(TEXTURE_NY(texture_index))});
+    list->put(ShortLitIndexed{.x = int16_t(+16 + vertex_pos.x * 32 + ax * 16), int16_t(vertex_pos.y * 32 + -16), int16_t(vertex_pos.z * 32 + 2 + az * 16), .l = lighting, .i = FACE_PZ, .u = float(TEXTURE_PX(texture_index)), .v = float(TEXTURE_PY(texture_index))});
 
     // Top side
     list->put(ShortLitIndexed{.x = int16_t(+2 + vertex_pos.x * 32 + ax * 6), int16_t(vertex_pos.y * 32 + 4), int16_t(-2 + vertex_pos.z * 32 + az * 6), .l = lighting, .i = FACE_PY, .u = float(TEXTURE_X(texture_index) + 7. * TEXTURE_PIXEL_SIZE), .v = float(TEXTURE_Y(texture_index) + 8. * TEXTURE_PIXEL_SIZE)});
@@ -223,10 +223,10 @@ int render_door(gertex::DisplayList<ShortLitIndexed> *list, BlockState *block, c
     // Bottom face (we'll not render the bottom face of the top half)
     if (!top_half)
     {
-        list->put(ShortLitIndexed{.x = int16_t((vertex_pos.x + door_bounds.min.x) * 16), int16_t((vertex_pos.y + door_bounds.min.y) * 16), int16_t((vertex_pos.z + door_bounds.min.z) * 16),  .l = lighting, .i = FACE_NY, .u = float(TEXTURE_X(texture_index) + (door_bounds.min.x * TEXTURE_BLOCK_SIZE)), .v = float(TEXTURE_Y(texture_index) + (door_bounds.min.z * TEXTURE_BLOCK_SIZE))});
-        list->put(ShortLitIndexed{.x = int16_t((vertex_pos.x + door_bounds.min.x) * 16), int16_t((vertex_pos.y + door_bounds.min.y) * 16), int16_t((vertex_pos.z + door_bounds.max.z) * 16),  .l = lighting, .i = FACE_NY, .u = float(TEXTURE_X(texture_index) + (door_bounds.min.x * TEXTURE_BLOCK_SIZE)), .v = float(TEXTURE_Y(texture_index) + (door_bounds.max.z * TEXTURE_BLOCK_SIZE))});
-        list->put(ShortLitIndexed{.x = int16_t((vertex_pos.x + door_bounds.max.x) * 16), int16_t((vertex_pos.y + door_bounds.min.y) * 16), int16_t((vertex_pos.z + door_bounds.max.z) * 16),  .l = lighting, .i = FACE_NY, .u = float(TEXTURE_X(texture_index) + (door_bounds.max.x * TEXTURE_BLOCK_SIZE)), .v = float(TEXTURE_Y(texture_index) + (door_bounds.max.z * TEXTURE_BLOCK_SIZE))});
-        list->put(ShortLitIndexed{.x = int16_t((vertex_pos.x + door_bounds.max.x) * 16), int16_t((vertex_pos.y + door_bounds.min.y) * 16), int16_t((vertex_pos.z + door_bounds.min.z) * 16),  .l = lighting, .i = FACE_NY, .u = float(TEXTURE_X(texture_index) + (door_bounds.max.x * TEXTURE_BLOCK_SIZE)), .v = float(TEXTURE_Y(texture_index) + (door_bounds.min.z * TEXTURE_BLOCK_SIZE))});
+        list->put(ShortLitIndexed{.x = int16_t((vertex_pos.x + door_bounds.min.x) * 16), int16_t((vertex_pos.y + door_bounds.min.y) * 16), int16_t((vertex_pos.z + door_bounds.min.z) * 16), .l = lighting, .i = FACE_NY, .u = float(TEXTURE_X(texture_index) + (door_bounds.min.x * TEXTURE_BLOCK_SIZE)), .v = float(TEXTURE_Y(texture_index) + (door_bounds.min.z * TEXTURE_BLOCK_SIZE))});
+        list->put(ShortLitIndexed{.x = int16_t((vertex_pos.x + door_bounds.min.x) * 16), int16_t((vertex_pos.y + door_bounds.min.y) * 16), int16_t((vertex_pos.z + door_bounds.max.z) * 16), .l = lighting, .i = FACE_NY, .u = float(TEXTURE_X(texture_index) + (door_bounds.min.x * TEXTURE_BLOCK_SIZE)), .v = float(TEXTURE_Y(texture_index) + (door_bounds.max.z * TEXTURE_BLOCK_SIZE))});
+        list->put(ShortLitIndexed{.x = int16_t((vertex_pos.x + door_bounds.max.x) * 16), int16_t((vertex_pos.y + door_bounds.min.y) * 16), int16_t((vertex_pos.z + door_bounds.max.z) * 16), .l = lighting, .i = FACE_NY, .u = float(TEXTURE_X(texture_index) + (door_bounds.max.x * TEXTURE_BLOCK_SIZE)), .v = float(TEXTURE_Y(texture_index) + (door_bounds.max.z * TEXTURE_BLOCK_SIZE))});
+        list->put(ShortLitIndexed{.x = int16_t((vertex_pos.x + door_bounds.max.x) * 16), int16_t((vertex_pos.y + door_bounds.min.y) * 16), int16_t((vertex_pos.z + door_bounds.min.z) * 16), .l = lighting, .i = FACE_NY, .u = float(TEXTURE_X(texture_index) + (door_bounds.max.x * TEXTURE_BLOCK_SIZE)), .v = float(TEXTURE_Y(texture_index) + (door_bounds.min.z * TEXTURE_BLOCK_SIZE))});
     }
 
     // Top face (we'll not render the top face of the bottom half)
@@ -251,65 +251,65 @@ int render_door(gertex::DisplayList<ShortLitIndexed> *list, BlockState *block, c
     // Negative X side
     if (flip_states[1])
     {
-        list->put(ShortLitIndexed{.x = int16_t(vertex_pos.x + door_bounds.min.x), int16_t(vertex_pos.y + door_bounds.max.y), int16_t(vertex_pos.z + door_bounds.min.z),  .l = lighting, .i = FACE_NX, .u = float(TEXTURE_X(texture_index) + (door_bounds.min.z * TEXTURE_BLOCK_SIZE)), .v = float(TEXTURE_PY(texture_index) - (door_bounds.max.y * TEXTURE_BLOCK_SIZE))});
-        list->put(ShortLitIndexed{.x = int16_t(vertex_pos.x + door_bounds.min.x), int16_t(vertex_pos.y + door_bounds.max.y), int16_t(vertex_pos.z + door_bounds.max.z),  .l = lighting, .i = FACE_NX, .u = float(TEXTURE_X(texture_index) + (door_bounds.max.z * TEXTURE_BLOCK_SIZE)), .v = float(TEXTURE_PY(texture_index) - (door_bounds.max.y * TEXTURE_BLOCK_SIZE))});
-        list->put(ShortLitIndexed{.x = int16_t(vertex_pos.x + door_bounds.min.x), int16_t(vertex_pos.y + door_bounds.min.y), int16_t(vertex_pos.z + door_bounds.max.z),  .l = lighting, .i = FACE_NX, .u = float(TEXTURE_X(texture_index) + (door_bounds.max.z * TEXTURE_BLOCK_SIZE)), .v = float(TEXTURE_PY(texture_index) - (door_bounds.min.y * TEXTURE_BLOCK_SIZE))});
-        list->put(ShortLitIndexed{.x = int16_t(vertex_pos.x + door_bounds.min.x), int16_t(vertex_pos.y + door_bounds.min.y), int16_t(vertex_pos.z + door_bounds.min.z),  .l = lighting, .i = FACE_NX, .u = float(TEXTURE_X(texture_index) + (door_bounds.min.z * TEXTURE_BLOCK_SIZE)), .v = float(TEXTURE_PY(texture_index) - (door_bounds.min.y * TEXTURE_BLOCK_SIZE))});
+        list->put(ShortLitIndexed{.x = int16_t(vertex_pos.x + door_bounds.min.x), int16_t(vertex_pos.y + door_bounds.max.y), int16_t(vertex_pos.z + door_bounds.min.z), .l = lighting, .i = FACE_NX, .u = float(TEXTURE_X(texture_index) + (door_bounds.min.z * TEXTURE_BLOCK_SIZE)), .v = float(TEXTURE_PY(texture_index) - (door_bounds.max.y * TEXTURE_BLOCK_SIZE))});
+        list->put(ShortLitIndexed{.x = int16_t(vertex_pos.x + door_bounds.min.x), int16_t(vertex_pos.y + door_bounds.max.y), int16_t(vertex_pos.z + door_bounds.max.z), .l = lighting, .i = FACE_NX, .u = float(TEXTURE_X(texture_index) + (door_bounds.max.z * TEXTURE_BLOCK_SIZE)), .v = float(TEXTURE_PY(texture_index) - (door_bounds.max.y * TEXTURE_BLOCK_SIZE))});
+        list->put(ShortLitIndexed{.x = int16_t(vertex_pos.x + door_bounds.min.x), int16_t(vertex_pos.y + door_bounds.min.y), int16_t(vertex_pos.z + door_bounds.max.z), .l = lighting, .i = FACE_NX, .u = float(TEXTURE_X(texture_index) + (door_bounds.max.z * TEXTURE_BLOCK_SIZE)), .v = float(TEXTURE_PY(texture_index) - (door_bounds.min.y * TEXTURE_BLOCK_SIZE))});
+        list->put(ShortLitIndexed{.x = int16_t(vertex_pos.x + door_bounds.min.x), int16_t(vertex_pos.y + door_bounds.min.y), int16_t(vertex_pos.z + door_bounds.min.z), .l = lighting, .i = FACE_NX, .u = float(TEXTURE_X(texture_index) + (door_bounds.min.z * TEXTURE_BLOCK_SIZE)), .v = float(TEXTURE_PY(texture_index) - (door_bounds.min.y * TEXTURE_BLOCK_SIZE))});
     }
     else
     {
-        list->put(ShortLitIndexed{.x = int16_t(vertex_pos.x + door_bounds.min.x), int16_t(vertex_pos.y + door_bounds.max.y), int16_t(vertex_pos.z + door_bounds.min.z),  .l = lighting, .i = FACE_NX, .u = float(TEXTURE_PX(texture_index) - (door_bounds.min.z * TEXTURE_BLOCK_SIZE)), .v = float(TEXTURE_PY(texture_index) - (door_bounds.max.y * TEXTURE_BLOCK_SIZE))});
-        list->put(ShortLitIndexed{.x = int16_t(vertex_pos.x + door_bounds.min.x), int16_t(vertex_pos.y + door_bounds.max.y), int16_t(vertex_pos.z + door_bounds.max.z),  .l = lighting, .i = FACE_NX, .u = float(TEXTURE_PX(texture_index) - (door_bounds.max.z * TEXTURE_BLOCK_SIZE)), .v = float(TEXTURE_PY(texture_index) - (door_bounds.max.y * TEXTURE_BLOCK_SIZE))});
-        list->put(ShortLitIndexed{.x = int16_t(vertex_pos.x + door_bounds.min.x), int16_t(vertex_pos.y + door_bounds.min.y), int16_t(vertex_pos.z + door_bounds.max.z),  .l = lighting, .i = FACE_NX, .u = float(TEXTURE_PX(texture_index) - (door_bounds.max.z * TEXTURE_BLOCK_SIZE)), .v = float(TEXTURE_PY(texture_index) - (door_bounds.min.y * TEXTURE_BLOCK_SIZE))});
-        list->put(ShortLitIndexed{.x = int16_t(vertex_pos.x + door_bounds.min.x), int16_t(vertex_pos.y + door_bounds.min.y), int16_t(vertex_pos.z + door_bounds.min.z),  .l = lighting, .i = FACE_NX, .u = float(TEXTURE_PX(texture_index) - (door_bounds.min.z * TEXTURE_BLOCK_SIZE)), .v = float(TEXTURE_PY(texture_index) - (door_bounds.min.y * TEXTURE_BLOCK_SIZE))});
+        list->put(ShortLitIndexed{.x = int16_t(vertex_pos.x + door_bounds.min.x), int16_t(vertex_pos.y + door_bounds.max.y), int16_t(vertex_pos.z + door_bounds.min.z), .l = lighting, .i = FACE_NX, .u = float(TEXTURE_PX(texture_index) - (door_bounds.min.z * TEXTURE_BLOCK_SIZE)), .v = float(TEXTURE_PY(texture_index) - (door_bounds.max.y * TEXTURE_BLOCK_SIZE))});
+        list->put(ShortLitIndexed{.x = int16_t(vertex_pos.x + door_bounds.min.x), int16_t(vertex_pos.y + door_bounds.max.y), int16_t(vertex_pos.z + door_bounds.max.z), .l = lighting, .i = FACE_NX, .u = float(TEXTURE_PX(texture_index) - (door_bounds.max.z * TEXTURE_BLOCK_SIZE)), .v = float(TEXTURE_PY(texture_index) - (door_bounds.max.y * TEXTURE_BLOCK_SIZE))});
+        list->put(ShortLitIndexed{.x = int16_t(vertex_pos.x + door_bounds.min.x), int16_t(vertex_pos.y + door_bounds.min.y), int16_t(vertex_pos.z + door_bounds.max.z), .l = lighting, .i = FACE_NX, .u = float(TEXTURE_PX(texture_index) - (door_bounds.max.z * TEXTURE_BLOCK_SIZE)), .v = float(TEXTURE_PY(texture_index) - (door_bounds.min.y * TEXTURE_BLOCK_SIZE))});
+        list->put(ShortLitIndexed{.x = int16_t(vertex_pos.x + door_bounds.min.x), int16_t(vertex_pos.y + door_bounds.min.y), int16_t(vertex_pos.z + door_bounds.min.z), .l = lighting, .i = FACE_NX, .u = float(TEXTURE_PX(texture_index) - (door_bounds.min.z * TEXTURE_BLOCK_SIZE)), .v = float(TEXTURE_PY(texture_index) - (door_bounds.min.y * TEXTURE_BLOCK_SIZE))});
     }
 
     // Positive X side
     if (flip_states[3])
     {
-        list->put(ShortLitIndexed{.x = int16_t(vertex_pos.x + door_bounds.max.x), int16_t(vertex_pos.y + door_bounds.min.y), int16_t(vertex_pos.z + door_bounds.min.z),  .l = lighting, .i = FACE_PX, .u = float(TEXTURE_X(texture_index) + (door_bounds.min.z * TEXTURE_BLOCK_SIZE)), .v = float(TEXTURE_PY(texture_index) - (door_bounds.min.y * TEXTURE_BLOCK_SIZE))});
-        list->put(ShortLitIndexed{.x = int16_t(vertex_pos.x + door_bounds.max.x), int16_t(vertex_pos.y + door_bounds.min.y), int16_t(vertex_pos.z + door_bounds.max.z),  .l = lighting, .i = FACE_PX, .u = float(TEXTURE_X(texture_index) + (door_bounds.max.z * TEXTURE_BLOCK_SIZE)), .v = float(TEXTURE_PY(texture_index) - (door_bounds.min.y * TEXTURE_BLOCK_SIZE))});
-        list->put(ShortLitIndexed{.x = int16_t(vertex_pos.x + door_bounds.max.x), int16_t(vertex_pos.y + door_bounds.max.y), int16_t(vertex_pos.z + door_bounds.max.z),  .l = lighting, .i = FACE_PX, .u = float(TEXTURE_X(texture_index) + (door_bounds.max.z * TEXTURE_BLOCK_SIZE)), .v = float(TEXTURE_PY(texture_index) - (door_bounds.max.y * TEXTURE_BLOCK_SIZE))});
-        list->put(ShortLitIndexed{.x = int16_t(vertex_pos.x + door_bounds.max.x), int16_t(vertex_pos.y + door_bounds.max.y), int16_t(vertex_pos.z + door_bounds.min.z),  .l = lighting, .i = FACE_PX, .u = float(TEXTURE_X(texture_index) + (door_bounds.min.z * TEXTURE_BLOCK_SIZE)), .v = float(TEXTURE_PY(texture_index) - (door_bounds.max.y * TEXTURE_BLOCK_SIZE))});
+        list->put(ShortLitIndexed{.x = int16_t(vertex_pos.x + door_bounds.max.x), int16_t(vertex_pos.y + door_bounds.min.y), int16_t(vertex_pos.z + door_bounds.min.z), .l = lighting, .i = FACE_PX, .u = float(TEXTURE_X(texture_index) + (door_bounds.min.z * TEXTURE_BLOCK_SIZE)), .v = float(TEXTURE_PY(texture_index) - (door_bounds.min.y * TEXTURE_BLOCK_SIZE))});
+        list->put(ShortLitIndexed{.x = int16_t(vertex_pos.x + door_bounds.max.x), int16_t(vertex_pos.y + door_bounds.min.y), int16_t(vertex_pos.z + door_bounds.max.z), .l = lighting, .i = FACE_PX, .u = float(TEXTURE_X(texture_index) + (door_bounds.max.z * TEXTURE_BLOCK_SIZE)), .v = float(TEXTURE_PY(texture_index) - (door_bounds.min.y * TEXTURE_BLOCK_SIZE))});
+        list->put(ShortLitIndexed{.x = int16_t(vertex_pos.x + door_bounds.max.x), int16_t(vertex_pos.y + door_bounds.max.y), int16_t(vertex_pos.z + door_bounds.max.z), .l = lighting, .i = FACE_PX, .u = float(TEXTURE_X(texture_index) + (door_bounds.max.z * TEXTURE_BLOCK_SIZE)), .v = float(TEXTURE_PY(texture_index) - (door_bounds.max.y * TEXTURE_BLOCK_SIZE))});
+        list->put(ShortLitIndexed{.x = int16_t(vertex_pos.x + door_bounds.max.x), int16_t(vertex_pos.y + door_bounds.max.y), int16_t(vertex_pos.z + door_bounds.min.z), .l = lighting, .i = FACE_PX, .u = float(TEXTURE_X(texture_index) + (door_bounds.min.z * TEXTURE_BLOCK_SIZE)), .v = float(TEXTURE_PY(texture_index) - (door_bounds.max.y * TEXTURE_BLOCK_SIZE))});
     }
     else
     {
-        list->put(ShortLitIndexed{.x = int16_t(vertex_pos.x + door_bounds.max.x), int16_t(vertex_pos.y + door_bounds.min.y), int16_t(vertex_pos.z + door_bounds.min.z),  .l = lighting, .i = FACE_PX, .u = float(TEXTURE_PX(texture_index) - (door_bounds.min.z * TEXTURE_BLOCK_SIZE)), .v = float(TEXTURE_PY(texture_index) - (door_bounds.min.y * TEXTURE_BLOCK_SIZE))});
-        list->put(ShortLitIndexed{.x = int16_t(vertex_pos.x + door_bounds.max.x), int16_t(vertex_pos.y + door_bounds.min.y), int16_t(vertex_pos.z + door_bounds.max.z),  .l = lighting, .i = FACE_PX, .u = float(TEXTURE_PX(texture_index) - (door_bounds.max.z * TEXTURE_BLOCK_SIZE)), .v = float(TEXTURE_PY(texture_index) - (door_bounds.min.y * TEXTURE_BLOCK_SIZE))});
-        list->put(ShortLitIndexed{.x = int16_t(vertex_pos.x + door_bounds.max.x), int16_t(vertex_pos.y + door_bounds.max.y), int16_t(vertex_pos.z + door_bounds.max.z),  .l = lighting, .i = FACE_PX, .u = float(TEXTURE_PX(texture_index) - (door_bounds.max.z * TEXTURE_BLOCK_SIZE)), .v = float(TEXTURE_PY(texture_index) - (door_bounds.max.y * TEXTURE_BLOCK_SIZE))});
-        list->put(ShortLitIndexed{.x = int16_t(vertex_pos.x + door_bounds.max.x), int16_t(vertex_pos.y + door_bounds.max.y), int16_t(vertex_pos.z + door_bounds.min.z),  .l = lighting, .i = FACE_PX, .u = float(TEXTURE_PX(texture_index) - (door_bounds.min.z * TEXTURE_BLOCK_SIZE)), .v = float(TEXTURE_PY(texture_index) - (door_bounds.max.y * TEXTURE_BLOCK_SIZE))});
+        list->put(ShortLitIndexed{.x = int16_t(vertex_pos.x + door_bounds.max.x), int16_t(vertex_pos.y + door_bounds.min.y), int16_t(vertex_pos.z + door_bounds.min.z), .l = lighting, .i = FACE_PX, .u = float(TEXTURE_PX(texture_index) - (door_bounds.min.z * TEXTURE_BLOCK_SIZE)), .v = float(TEXTURE_PY(texture_index) - (door_bounds.min.y * TEXTURE_BLOCK_SIZE))});
+        list->put(ShortLitIndexed{.x = int16_t(vertex_pos.x + door_bounds.max.x), int16_t(vertex_pos.y + door_bounds.min.y), int16_t(vertex_pos.z + door_bounds.max.z), .l = lighting, .i = FACE_PX, .u = float(TEXTURE_PX(texture_index) - (door_bounds.max.z * TEXTURE_BLOCK_SIZE)), .v = float(TEXTURE_PY(texture_index) - (door_bounds.min.y * TEXTURE_BLOCK_SIZE))});
+        list->put(ShortLitIndexed{.x = int16_t(vertex_pos.x + door_bounds.max.x), int16_t(vertex_pos.y + door_bounds.max.y), int16_t(vertex_pos.z + door_bounds.max.z), .l = lighting, .i = FACE_PX, .u = float(TEXTURE_PX(texture_index) - (door_bounds.max.z * TEXTURE_BLOCK_SIZE)), .v = float(TEXTURE_PY(texture_index) - (door_bounds.max.y * TEXTURE_BLOCK_SIZE))});
+        list->put(ShortLitIndexed{.x = int16_t(vertex_pos.x + door_bounds.max.x), int16_t(vertex_pos.y + door_bounds.max.y), int16_t(vertex_pos.z + door_bounds.min.z), .l = lighting, .i = FACE_PX, .u = float(TEXTURE_PX(texture_index) - (door_bounds.min.z * TEXTURE_BLOCK_SIZE)), .v = float(TEXTURE_PY(texture_index) - (door_bounds.max.y * TEXTURE_BLOCK_SIZE))});
     }
 
     // Negative Z side
     if (flip_states[2])
     {
-        list->put(ShortLitIndexed{.x = int16_t(vertex_pos.x + door_bounds.min.x), int16_t(vertex_pos.y + door_bounds.min.y), int16_t(vertex_pos.z + door_bounds.min.z),  .l = lighting, .i = FACE_NZ, .u = float(TEXTURE_X(texture_index) + (door_bounds.min.x * TEXTURE_BLOCK_SIZE)), .v = float(TEXTURE_PY(texture_index) - (door_bounds.min.y * TEXTURE_BLOCK_SIZE))});
-        list->put(ShortLitIndexed{.x = int16_t(vertex_pos.x + door_bounds.max.x), int16_t(vertex_pos.y + door_bounds.min.y), int16_t(vertex_pos.z + door_bounds.min.z),  .l = lighting, .i = FACE_NZ, .u = float(TEXTURE_X(texture_index) + (door_bounds.max.x * TEXTURE_BLOCK_SIZE)), .v = float(TEXTURE_PY(texture_index) - (door_bounds.min.y * TEXTURE_BLOCK_SIZE))});
-        list->put(ShortLitIndexed{.x = int16_t(vertex_pos.x + door_bounds.max.x), int16_t(vertex_pos.y + door_bounds.max.y), int16_t(vertex_pos.z + door_bounds.min.z),  .l = lighting, .i = FACE_NZ, .u = float(TEXTURE_X(texture_index) + (door_bounds.max.x * TEXTURE_BLOCK_SIZE)), .v = float(TEXTURE_PY(texture_index) - (door_bounds.max.y * TEXTURE_BLOCK_SIZE))});
-        list->put(ShortLitIndexed{.x = int16_t(vertex_pos.x + door_bounds.min.x), int16_t(vertex_pos.y + door_bounds.max.y), int16_t(vertex_pos.z + door_bounds.min.z),  .l = lighting, .i = FACE_NZ, .u = float(TEXTURE_X(texture_index) + (door_bounds.min.x * TEXTURE_BLOCK_SIZE)), .v = float(TEXTURE_PY(texture_index) - (door_bounds.max.y * TEXTURE_BLOCK_SIZE))});
+        list->put(ShortLitIndexed{.x = int16_t(vertex_pos.x + door_bounds.min.x), int16_t(vertex_pos.y + door_bounds.min.y), int16_t(vertex_pos.z + door_bounds.min.z), .l = lighting, .i = FACE_NZ, .u = float(TEXTURE_X(texture_index) + (door_bounds.min.x * TEXTURE_BLOCK_SIZE)), .v = float(TEXTURE_PY(texture_index) - (door_bounds.min.y * TEXTURE_BLOCK_SIZE))});
+        list->put(ShortLitIndexed{.x = int16_t(vertex_pos.x + door_bounds.max.x), int16_t(vertex_pos.y + door_bounds.min.y), int16_t(vertex_pos.z + door_bounds.min.z), .l = lighting, .i = FACE_NZ, .u = float(TEXTURE_X(texture_index) + (door_bounds.max.x * TEXTURE_BLOCK_SIZE)), .v = float(TEXTURE_PY(texture_index) - (door_bounds.min.y * TEXTURE_BLOCK_SIZE))});
+        list->put(ShortLitIndexed{.x = int16_t(vertex_pos.x + door_bounds.max.x), int16_t(vertex_pos.y + door_bounds.max.y), int16_t(vertex_pos.z + door_bounds.min.z), .l = lighting, .i = FACE_NZ, .u = float(TEXTURE_X(texture_index) + (door_bounds.max.x * TEXTURE_BLOCK_SIZE)), .v = float(TEXTURE_PY(texture_index) - (door_bounds.max.y * TEXTURE_BLOCK_SIZE))});
+        list->put(ShortLitIndexed{.x = int16_t(vertex_pos.x + door_bounds.min.x), int16_t(vertex_pos.y + door_bounds.max.y), int16_t(vertex_pos.z + door_bounds.min.z), .l = lighting, .i = FACE_NZ, .u = float(TEXTURE_X(texture_index) + (door_bounds.min.x * TEXTURE_BLOCK_SIZE)), .v = float(TEXTURE_PY(texture_index) - (door_bounds.max.y * TEXTURE_BLOCK_SIZE))});
     }
     else
     {
-        list->put(ShortLitIndexed{.x = int16_t(vertex_pos.x + door_bounds.min.x), int16_t(vertex_pos.y + door_bounds.min.y), int16_t(vertex_pos.z + door_bounds.min.z),  .l = lighting, .i = FACE_NZ, .u = float(TEXTURE_PX(texture_index) - (door_bounds.min.x * TEXTURE_BLOCK_SIZE)), .v = float(TEXTURE_PY(texture_index) - (door_bounds.min.y * TEXTURE_BLOCK_SIZE))});
-        list->put(ShortLitIndexed{.x = int16_t(vertex_pos.x + door_bounds.max.x), int16_t(vertex_pos.y + door_bounds.min.y), int16_t(vertex_pos.z + door_bounds.min.z),  .l = lighting, .i = FACE_NZ, .u = float(TEXTURE_PX(texture_index) - (door_bounds.max.x * TEXTURE_BLOCK_SIZE)), .v = float(TEXTURE_PY(texture_index) - (door_bounds.min.y * TEXTURE_BLOCK_SIZE))});
-        list->put(ShortLitIndexed{.x = int16_t(vertex_pos.x + door_bounds.max.x), int16_t(vertex_pos.y + door_bounds.max.y), int16_t(vertex_pos.z + door_bounds.min.z),  .l = lighting, .i = FACE_NZ, .u = float(TEXTURE_PX(texture_index) - (door_bounds.max.x * TEXTURE_BLOCK_SIZE)), .v = float(TEXTURE_PY(texture_index) - (door_bounds.max.y * TEXTURE_BLOCK_SIZE))});
-        list->put(ShortLitIndexed{.x = int16_t(vertex_pos.x + door_bounds.min.x), int16_t(vertex_pos.y + door_bounds.max.y), int16_t(vertex_pos.z + door_bounds.min.z),  .l = lighting, .i = FACE_NZ, .u = float(TEXTURE_PX(texture_index) - (door_bounds.min.x * TEXTURE_BLOCK_SIZE)), .v = float(TEXTURE_PY(texture_index) - (door_bounds.max.y * TEXTURE_BLOCK_SIZE))});
+        list->put(ShortLitIndexed{.x = int16_t(vertex_pos.x + door_bounds.min.x), int16_t(vertex_pos.y + door_bounds.min.y), int16_t(vertex_pos.z + door_bounds.min.z), .l = lighting, .i = FACE_NZ, .u = float(TEXTURE_PX(texture_index) - (door_bounds.min.x * TEXTURE_BLOCK_SIZE)), .v = float(TEXTURE_PY(texture_index) - (door_bounds.min.y * TEXTURE_BLOCK_SIZE))});
+        list->put(ShortLitIndexed{.x = int16_t(vertex_pos.x + door_bounds.max.x), int16_t(vertex_pos.y + door_bounds.min.y), int16_t(vertex_pos.z + door_bounds.min.z), .l = lighting, .i = FACE_NZ, .u = float(TEXTURE_PX(texture_index) - (door_bounds.max.x * TEXTURE_BLOCK_SIZE)), .v = float(TEXTURE_PY(texture_index) - (door_bounds.min.y * TEXTURE_BLOCK_SIZE))});
+        list->put(ShortLitIndexed{.x = int16_t(vertex_pos.x + door_bounds.max.x), int16_t(vertex_pos.y + door_bounds.max.y), int16_t(vertex_pos.z + door_bounds.min.z), .l = lighting, .i = FACE_NZ, .u = float(TEXTURE_PX(texture_index) - (door_bounds.max.x * TEXTURE_BLOCK_SIZE)), .v = float(TEXTURE_PY(texture_index) - (door_bounds.max.y * TEXTURE_BLOCK_SIZE))});
+        list->put(ShortLitIndexed{.x = int16_t(vertex_pos.x + door_bounds.min.x), int16_t(vertex_pos.y + door_bounds.max.y), int16_t(vertex_pos.z + door_bounds.min.z), .l = lighting, .i = FACE_NZ, .u = float(TEXTURE_PX(texture_index) - (door_bounds.min.x * TEXTURE_BLOCK_SIZE)), .v = float(TEXTURE_PY(texture_index) - (door_bounds.max.y * TEXTURE_BLOCK_SIZE))});
     }
 
     // Positive Z side
     if (flip_states[0])
     {
-        list->put(ShortLitIndexed{.x = int16_t(vertex_pos.x + door_bounds.min.x), int16_t(vertex_pos.y + door_bounds.max.y), int16_t(vertex_pos.z + door_bounds.max.z),  .l = lighting, .i = FACE_PZ, .u = float(TEXTURE_X(texture_index) + (door_bounds.min.x * TEXTURE_BLOCK_SIZE)), .v = float(TEXTURE_PY(texture_index) - (door_bounds.max.y * TEXTURE_BLOCK_SIZE))});
-        list->put(ShortLitIndexed{.x = int16_t(vertex_pos.x + door_bounds.max.x), int16_t(vertex_pos.y + door_bounds.max.y), int16_t(vertex_pos.z + door_bounds.max.z),  .l = lighting, .i = FACE_PZ, .u = float(TEXTURE_X(texture_index) + (door_bounds.max.x * TEXTURE_BLOCK_SIZE)), .v = float(TEXTURE_PY(texture_index) - (door_bounds.max.y * TEXTURE_BLOCK_SIZE))});
-        list->put(ShortLitIndexed{.x = int16_t(vertex_pos.x + door_bounds.max.x), int16_t(vertex_pos.y + door_bounds.min.y), int16_t(vertex_pos.z + door_bounds.max.z),  .l = lighting, .i = FACE_PZ, .u = float(TEXTURE_X(texture_index) + (door_bounds.max.x * TEXTURE_BLOCK_SIZE)), .v = float(TEXTURE_PY(texture_index) - (door_bounds.min.y * TEXTURE_BLOCK_SIZE))});
-        list->put(ShortLitIndexed{.x = int16_t(vertex_pos.x + door_bounds.min.x), int16_t(vertex_pos.y + door_bounds.min.y), int16_t(vertex_pos.z + door_bounds.max.z),  .l = lighting, .i = FACE_PZ, .u = float(TEXTURE_X(texture_index) + (door_bounds.min.x * TEXTURE_BLOCK_SIZE)), .v = float(TEXTURE_PY(texture_index) - (door_bounds.min.y * TEXTURE_BLOCK_SIZE))});
+        list->put(ShortLitIndexed{.x = int16_t(vertex_pos.x + door_bounds.min.x), int16_t(vertex_pos.y + door_bounds.max.y), int16_t(vertex_pos.z + door_bounds.max.z), .l = lighting, .i = FACE_PZ, .u = float(TEXTURE_X(texture_index) + (door_bounds.min.x * TEXTURE_BLOCK_SIZE)), .v = float(TEXTURE_PY(texture_index) - (door_bounds.max.y * TEXTURE_BLOCK_SIZE))});
+        list->put(ShortLitIndexed{.x = int16_t(vertex_pos.x + door_bounds.max.x), int16_t(vertex_pos.y + door_bounds.max.y), int16_t(vertex_pos.z + door_bounds.max.z), .l = lighting, .i = FACE_PZ, .u = float(TEXTURE_X(texture_index) + (door_bounds.max.x * TEXTURE_BLOCK_SIZE)), .v = float(TEXTURE_PY(texture_index) - (door_bounds.max.y * TEXTURE_BLOCK_SIZE))});
+        list->put(ShortLitIndexed{.x = int16_t(vertex_pos.x + door_bounds.max.x), int16_t(vertex_pos.y + door_bounds.min.y), int16_t(vertex_pos.z + door_bounds.max.z), .l = lighting, .i = FACE_PZ, .u = float(TEXTURE_X(texture_index) + (door_bounds.max.x * TEXTURE_BLOCK_SIZE)), .v = float(TEXTURE_PY(texture_index) - (door_bounds.min.y * TEXTURE_BLOCK_SIZE))});
+        list->put(ShortLitIndexed{.x = int16_t(vertex_pos.x + door_bounds.min.x), int16_t(vertex_pos.y + door_bounds.min.y), int16_t(vertex_pos.z + door_bounds.max.z), .l = lighting, .i = FACE_PZ, .u = float(TEXTURE_X(texture_index) + (door_bounds.min.x * TEXTURE_BLOCK_SIZE)), .v = float(TEXTURE_PY(texture_index) - (door_bounds.min.y * TEXTURE_BLOCK_SIZE))});
     }
     else
     {
-        list->put(ShortLitIndexed{.x = int16_t(vertex_pos.x + door_bounds.min.x), int16_t(vertex_pos.y + door_bounds.max.y), int16_t(vertex_pos.z + door_bounds.max.z),  .l = lighting, .i = FACE_PZ, .u = float(TEXTURE_PX(texture_index) - (door_bounds.min.x * TEXTURE_BLOCK_SIZE)), .v = float(TEXTURE_PY(texture_index) - (door_bounds.max.y * TEXTURE_BLOCK_SIZE))});
-        list->put(ShortLitIndexed{.x = int16_t(vertex_pos.x + door_bounds.max.x), int16_t(vertex_pos.y + door_bounds.max.y), int16_t(vertex_pos.z + door_bounds.max.z),  .l = lighting, .i = FACE_PZ, .u = float(TEXTURE_PX(texture_index) - (door_bounds.max.x * TEXTURE_BLOCK_SIZE)), .v = float(TEXTURE_PY(texture_index) - (door_bounds.max.y * TEXTURE_BLOCK_SIZE))});
-        list->put(ShortLitIndexed{.x = int16_t(vertex_pos.x + door_bounds.max.x), int16_t(vertex_pos.y + door_bounds.min.y), int16_t(vertex_pos.z + door_bounds.max.z),  .l = lighting, .i = FACE_PZ, .u = float(TEXTURE_PX(texture_index) - (door_bounds.max.x * TEXTURE_BLOCK_SIZE)), .v = float(TEXTURE_PY(texture_index) - (door_bounds.min.y * TEXTURE_BLOCK_SIZE))});
-        list->put(ShortLitIndexed{.x = int16_t(vertex_pos.x + door_bounds.min.x), int16_t(vertex_pos.y + door_bounds.min.y), int16_t(vertex_pos.z + door_bounds.max.z),  .l = lighting, .i = FACE_PZ, .u = float(TEXTURE_PX(texture_index) - (door_bounds.min.x * TEXTURE_BLOCK_SIZE)), .v = float(TEXTURE_PY(texture_index) - (door_bounds.min.y * TEXTURE_BLOCK_SIZE))});
+        list->put(ShortLitIndexed{.x = int16_t(vertex_pos.x + door_bounds.min.x), int16_t(vertex_pos.y + door_bounds.max.y), int16_t(vertex_pos.z + door_bounds.max.z), .l = lighting, .i = FACE_PZ, .u = float(TEXTURE_PX(texture_index) - (door_bounds.min.x * TEXTURE_BLOCK_SIZE)), .v = float(TEXTURE_PY(texture_index) - (door_bounds.max.y * TEXTURE_BLOCK_SIZE))});
+        list->put(ShortLitIndexed{.x = int16_t(vertex_pos.x + door_bounds.max.x), int16_t(vertex_pos.y + door_bounds.max.y), int16_t(vertex_pos.z + door_bounds.max.z), .l = lighting, .i = FACE_PZ, .u = float(TEXTURE_PX(texture_index) - (door_bounds.max.x * TEXTURE_BLOCK_SIZE)), .v = float(TEXTURE_PY(texture_index) - (door_bounds.max.y * TEXTURE_BLOCK_SIZE))});
+        list->put(ShortLitIndexed{.x = int16_t(vertex_pos.x + door_bounds.max.x), int16_t(vertex_pos.y + door_bounds.min.y), int16_t(vertex_pos.z + door_bounds.max.z), .l = lighting, .i = FACE_PZ, .u = float(TEXTURE_PX(texture_index) - (door_bounds.max.x * TEXTURE_BLOCK_SIZE)), .v = float(TEXTURE_PY(texture_index) - (door_bounds.min.y * TEXTURE_BLOCK_SIZE))});
+        list->put(ShortLitIndexed{.x = int16_t(vertex_pos.x + door_bounds.min.x), int16_t(vertex_pos.y + door_bounds.min.y), int16_t(vertex_pos.z + door_bounds.max.z), .l = lighting, .i = FACE_PZ, .u = float(TEXTURE_PX(texture_index) - (door_bounds.min.x * TEXTURE_BLOCK_SIZE)), .v = float(TEXTURE_PY(texture_index) - (door_bounds.min.y * TEXTURE_BLOCK_SIZE))});
     }
     return 20;
 }
@@ -338,24 +338,24 @@ int render_cactus(gertex::DisplayList<ShortLitIndexed> *list, BlockState *block,
     int16_t y1 = y + 16;
 
     // Positive X side
-    list->put(ShortLitIndexed{.x = int16_t(x1 - 1), .y = y0, .z = z1,  .l = lighting, .i = FACE_PX, .u = float(TEXTURE_NX(texture_index)), .v = float(TEXTURE_PY(texture_index))});
-    list->put(ShortLitIndexed{.x = int16_t(x1 - 1), .y = y1, .z = z1,  .l = lighting, .i = FACE_PX, .u = float(TEXTURE_NX(texture_index)), .v = float(TEXTURE_NY(texture_index))});
-    list->put(ShortLitIndexed{.x = int16_t(x1 - 1), .y = y1, .z = z0,  .l = lighting, .i = FACE_PX, .u = float(TEXTURE_PX(texture_index)), .v = float(TEXTURE_NY(texture_index))});
-    list->put(ShortLitIndexed{.x = int16_t(x1 - 1), .y = y0, .z = z0,  .l = lighting, .i = FACE_PX, .u = float(TEXTURE_PX(texture_index)), .v = float(TEXTURE_PY(texture_index))});
+    list->put(ShortLitIndexed{.x = int16_t(x1 - 1), .y = y0, .z = z1, .l = lighting, .i = FACE_PX, .u = float(TEXTURE_NX(texture_index)), .v = float(TEXTURE_PY(texture_index))});
+    list->put(ShortLitIndexed{.x = int16_t(x1 - 1), .y = y1, .z = z1, .l = lighting, .i = FACE_PX, .u = float(TEXTURE_NX(texture_index)), .v = float(TEXTURE_NY(texture_index))});
+    list->put(ShortLitIndexed{.x = int16_t(x1 - 1), .y = y1, .z = z0, .l = lighting, .i = FACE_PX, .u = float(TEXTURE_PX(texture_index)), .v = float(TEXTURE_NY(texture_index))});
+    list->put(ShortLitIndexed{.x = int16_t(x1 - 1), .y = y0, .z = z0, .l = lighting, .i = FACE_PX, .u = float(TEXTURE_PX(texture_index)), .v = float(TEXTURE_PY(texture_index))});
 
     // Negative X side
-    list->put(ShortLitIndexed{.x = int16_t(x0 + 1), .y = y0, .z = z0,  .l = lighting, .i = FACE_NX, .u = float(TEXTURE_NX(texture_index)), .v = float(TEXTURE_PY(texture_index))});
-    list->put(ShortLitIndexed{.x = int16_t(x0 + 1), .y = y1, .z = z0,  .l = lighting, .i = FACE_NX, .u = float(TEXTURE_NX(texture_index)), .v = float(TEXTURE_NY(texture_index))});
-    list->put(ShortLitIndexed{.x = int16_t(x0 + 1), .y = y1, .z = z1,  .l = lighting, .i = FACE_NX, .u = float(TEXTURE_PX(texture_index)), .v = float(TEXTURE_NY(texture_index))});
-    list->put(ShortLitIndexed{.x = int16_t(x0 + 1), .y = y0, .z = z1,  .l = lighting, .i = FACE_NX, .u = float(TEXTURE_PX(texture_index)), .v = float(TEXTURE_PY(texture_index))});
+    list->put(ShortLitIndexed{.x = int16_t(x0 + 1), .y = y0, .z = z0, .l = lighting, .i = FACE_NX, .u = float(TEXTURE_NX(texture_index)), .v = float(TEXTURE_PY(texture_index))});
+    list->put(ShortLitIndexed{.x = int16_t(x0 + 1), .y = y1, .z = z0, .l = lighting, .i = FACE_NX, .u = float(TEXTURE_NX(texture_index)), .v = float(TEXTURE_NY(texture_index))});
+    list->put(ShortLitIndexed{.x = int16_t(x0 + 1), .y = y1, .z = z1, .l = lighting, .i = FACE_NX, .u = float(TEXTURE_PX(texture_index)), .v = float(TEXTURE_NY(texture_index))});
+    list->put(ShortLitIndexed{.x = int16_t(x0 + 1), .y = y0, .z = z1, .l = lighting, .i = FACE_NX, .u = float(TEXTURE_PX(texture_index)), .v = float(TEXTURE_PY(texture_index))});
 
     // Bottom face
     if (!render_world || block_list[block->id]->should_render_side(render_world, pos, FACE_NY))
     {
-        list->put(ShortLitIndexed{.x = x0, .y = y0, .z = z0,  .l = lighting, .i = FACE_NY, .u = float(TEXTURE_NX(bottom_texture_index)), .v = float(TEXTURE_PY(bottom_texture_index))});
-        list->put(ShortLitIndexed{.x = x0, .y = y0, .z = z1,  .l = lighting, .i = FACE_NY, .u = float(TEXTURE_NX(bottom_texture_index)), .v = float(TEXTURE_NY(bottom_texture_index))});
-        list->put(ShortLitIndexed{.x = x1, .y = y0, .z = z1,  .l = lighting, .i = FACE_NY, .u = float(TEXTURE_PX(bottom_texture_index)), .v = float(TEXTURE_NY(bottom_texture_index))});
-        list->put(ShortLitIndexed{.x = x1, .y = y0, .z = z0,  .l = lighting, .i = FACE_NY, .u = float(TEXTURE_PX(bottom_texture_index)), .v = float(TEXTURE_PY(bottom_texture_index))});
+        list->put(ShortLitIndexed{.x = x0, .y = y0, .z = z0, .l = lighting, .i = FACE_NY, .u = float(TEXTURE_NX(bottom_texture_index)), .v = float(TEXTURE_PY(bottom_texture_index))});
+        list->put(ShortLitIndexed{.x = x0, .y = y0, .z = z1, .l = lighting, .i = FACE_NY, .u = float(TEXTURE_NX(bottom_texture_index)), .v = float(TEXTURE_NY(bottom_texture_index))});
+        list->put(ShortLitIndexed{.x = x1, .y = y0, .z = z1, .l = lighting, .i = FACE_NY, .u = float(TEXTURE_PX(bottom_texture_index)), .v = float(TEXTURE_NY(bottom_texture_index))});
+        list->put(ShortLitIndexed{.x = x1, .y = y0, .z = z0, .l = lighting, .i = FACE_NY, .u = float(TEXTURE_PX(bottom_texture_index)), .v = float(TEXTURE_PY(bottom_texture_index))});
         vertexCount += 4;
     }
     if (!render_world || block_list[block->id]->should_render_side(render_world, pos, FACE_PY))
@@ -368,16 +368,16 @@ int render_cactus(gertex::DisplayList<ShortLitIndexed> *list, BlockState *block,
         vertexCount += 4;
     }
     // Positive Z side
-    list->put(ShortLitIndexed{.x = x0, .y = y0, .z = int16_t(z1 - 1),  .l = lighting, .i = FACE_PZ, .u = float(TEXTURE_NX(texture_index)), .v = float(TEXTURE_PY(texture_index))});
-    list->put(ShortLitIndexed{.x = x0, .y = y1, .z = int16_t(z1 - 1),  .l = lighting, .i = FACE_PZ, .u = float(TEXTURE_NX(texture_index)), .v = float(TEXTURE_NY(texture_index))});
-    list->put(ShortLitIndexed{.x = x1, .y = y1, .z = int16_t(z1 - 1),  .l = lighting, .i = FACE_PZ, .u = float(TEXTURE_PX(texture_index)), .v = float(TEXTURE_NY(texture_index))});
-    list->put(ShortLitIndexed{.x = x1, .y = y0, .z = int16_t(z1 - 1),  .l = lighting, .i = FACE_PZ, .u = float(TEXTURE_PX(texture_index)), .v = float(TEXTURE_PY(texture_index))});
+    list->put(ShortLitIndexed{.x = x0, .y = y0, .z = int16_t(z1 - 1), .l = lighting, .i = FACE_PZ, .u = float(TEXTURE_NX(texture_index)), .v = float(TEXTURE_PY(texture_index))});
+    list->put(ShortLitIndexed{.x = x0, .y = y1, .z = int16_t(z1 - 1), .l = lighting, .i = FACE_PZ, .u = float(TEXTURE_NX(texture_index)), .v = float(TEXTURE_NY(texture_index))});
+    list->put(ShortLitIndexed{.x = x1, .y = y1, .z = int16_t(z1 - 1), .l = lighting, .i = FACE_PZ, .u = float(TEXTURE_PX(texture_index)), .v = float(TEXTURE_NY(texture_index))});
+    list->put(ShortLitIndexed{.x = x1, .y = y0, .z = int16_t(z1 - 1), .l = lighting, .i = FACE_PZ, .u = float(TEXTURE_PX(texture_index)), .v = float(TEXTURE_PY(texture_index))});
 
     // Negative Z side
-    list->put(ShortLitIndexed{.x = x1, .y = y0, .z = int16_t(z0 + 1),  .l = lighting, .i = FACE_NZ, .u = float(TEXTURE_NX(texture_index)), .v = float(TEXTURE_PY(texture_index))});
-    list->put(ShortLitIndexed{.x = x1, .y = y1, .z = int16_t(z0 + 1),  .l = lighting, .i = FACE_NZ, .u = float(TEXTURE_NX(texture_index)), .v = float(TEXTURE_NY(texture_index))});
-    list->put(ShortLitIndexed{.x = x0, .y = y1, .z = int16_t(z0 + 1),  .l = lighting, .i = FACE_NZ, .u = float(TEXTURE_PX(texture_index)), .v = float(TEXTURE_NY(texture_index))});
-    list->put(ShortLitIndexed{.x = x0, .y = y0, .z = int16_t(z0 + 1),  .l = lighting, .i = FACE_NZ, .u = float(TEXTURE_PX(texture_index)), .v = float(TEXTURE_PY(texture_index))});
+    list->put(ShortLitIndexed{.x = x1, .y = y0, .z = int16_t(z0 + 1), .l = lighting, .i = FACE_NZ, .u = float(TEXTURE_NX(texture_index)), .v = float(TEXTURE_PY(texture_index))});
+    list->put(ShortLitIndexed{.x = x1, .y = y1, .z = int16_t(z0 + 1), .l = lighting, .i = FACE_NZ, .u = float(TEXTURE_NX(texture_index)), .v = float(TEXTURE_NY(texture_index))});
+    list->put(ShortLitIndexed{.x = x0, .y = y1, .z = int16_t(z0 + 1), .l = lighting, .i = FACE_NZ, .u = float(TEXTURE_PX(texture_index)), .v = float(TEXTURE_NY(texture_index))});
+    list->put(ShortLitIndexed{.x = x0, .y = y0, .z = int16_t(z0 + 1), .l = lighting, .i = FACE_NZ, .u = float(TEXTURE_PX(texture_index)), .v = float(TEXTURE_PY(texture_index))});
     return vertexCount;
 }
 int render_cross(gertex::DisplayList<ShortLitIndexed> *list, BlockState *block, const Vec3i &pos)
@@ -395,28 +395,28 @@ int render_cross(gertex::DisplayList<ShortLitIndexed> *list, BlockState *block, 
     int16_t z1 = (local_pos.z << BASE3D_POS_FRAC_BITS) + 16;
 
     // NX, NZ -> PX, PZ
-    list->put(ShortLitIndexed{.x = x0, .y = y0, .z = z0,  .l = lighting, .i = FACE_NX, .u = float(TEXTURE_NX(texture_index)), .v = float(TEXTURE_PY(texture_index))});
-    list->put(ShortLitIndexed{.x = x0, .y = y1, .z = z0,  .l = lighting, .i = FACE_NX, .u = float(TEXTURE_NX(texture_index)), .v = float(TEXTURE_NY(texture_index))});
-    list->put(ShortLitIndexed{.x = x1, .y = y1, .z = z1,  .l = lighting, .i = FACE_NX, .u = float(TEXTURE_PX(texture_index)), .v = float(TEXTURE_NY(texture_index))});
-    list->put(ShortLitIndexed{.x = x1, .y = y0, .z = z1,  .l = lighting, .i = FACE_NX, .u = float(TEXTURE_PX(texture_index)), .v = float(TEXTURE_PY(texture_index))});
+    list->put(ShortLitIndexed{.x = x0, .y = y0, .z = z0, .l = lighting, .i = FACE_NX, .u = float(TEXTURE_NX(texture_index)), .v = float(TEXTURE_PY(texture_index))});
+    list->put(ShortLitIndexed{.x = x0, .y = y1, .z = z0, .l = lighting, .i = FACE_NX, .u = float(TEXTURE_NX(texture_index)), .v = float(TEXTURE_NY(texture_index))});
+    list->put(ShortLitIndexed{.x = x1, .y = y1, .z = z1, .l = lighting, .i = FACE_NX, .u = float(TEXTURE_PX(texture_index)), .v = float(TEXTURE_NY(texture_index))});
+    list->put(ShortLitIndexed{.x = x1, .y = y0, .z = z1, .l = lighting, .i = FACE_NX, .u = float(TEXTURE_PX(texture_index)), .v = float(TEXTURE_PY(texture_index))});
 
     // PX, NZ -> NX, PZ
-    list->put(ShortLitIndexed{.x = x1, .y = y0, .z = z0,  .l = lighting, .i = FACE_NX, .u = float(TEXTURE_NX(texture_index)), .v = float(TEXTURE_PY(texture_index))});
-    list->put(ShortLitIndexed{.x = x1, .y = y1, .z = z0,  .l = lighting, .i = FACE_NX, .u = float(TEXTURE_NX(texture_index)), .v = float(TEXTURE_NY(texture_index))});
-    list->put(ShortLitIndexed{.x = x0, .y = y1, .z = z1,  .l = lighting, .i = FACE_NX, .u = float(TEXTURE_PX(texture_index)), .v = float(TEXTURE_NY(texture_index))});
-    list->put(ShortLitIndexed{.x = x0, .y = y0, .z = z1,  .l = lighting, .i = FACE_NX, .u = float(TEXTURE_PX(texture_index)), .v = float(TEXTURE_PY(texture_index))});
+    list->put(ShortLitIndexed{.x = x1, .y = y0, .z = z0, .l = lighting, .i = FACE_NX, .u = float(TEXTURE_NX(texture_index)), .v = float(TEXTURE_PY(texture_index))});
+    list->put(ShortLitIndexed{.x = x1, .y = y1, .z = z0, .l = lighting, .i = FACE_NX, .u = float(TEXTURE_NX(texture_index)), .v = float(TEXTURE_NY(texture_index))});
+    list->put(ShortLitIndexed{.x = x0, .y = y1, .z = z1, .l = lighting, .i = FACE_NX, .u = float(TEXTURE_PX(texture_index)), .v = float(TEXTURE_NY(texture_index))});
+    list->put(ShortLitIndexed{.x = x0, .y = y0, .z = z1, .l = lighting, .i = FACE_NX, .u = float(TEXTURE_PX(texture_index)), .v = float(TEXTURE_PY(texture_index))});
 
     // NX, PZ -> PX, NZ
-    list->put(ShortLitIndexed{.x = x0, .y = y0, .z = z1,  .l = lighting, .i = FACE_PZ, .u = float(TEXTURE_NX(texture_index)), .v = float(TEXTURE_PY(texture_index))});
-    list->put(ShortLitIndexed{.x = x0, .y = y1, .z = z1,  .l = lighting, .i = FACE_PZ, .u = float(TEXTURE_NX(texture_index)), .v = float(TEXTURE_NY(texture_index))});
-    list->put(ShortLitIndexed{.x = x1, .y = y1, .z = z0,  .l = lighting, .i = FACE_PZ, .u = float(TEXTURE_PX(texture_index)), .v = float(TEXTURE_NY(texture_index))});
-    list->put(ShortLitIndexed{.x = x1, .y = y0, .z = z0,  .l = lighting, .i = FACE_PZ, .u = float(TEXTURE_PX(texture_index)), .v = float(TEXTURE_PY(texture_index))});
+    list->put(ShortLitIndexed{.x = x0, .y = y0, .z = z1, .l = lighting, .i = FACE_PZ, .u = float(TEXTURE_NX(texture_index)), .v = float(TEXTURE_PY(texture_index))});
+    list->put(ShortLitIndexed{.x = x0, .y = y1, .z = z1, .l = lighting, .i = FACE_PZ, .u = float(TEXTURE_NX(texture_index)), .v = float(TEXTURE_NY(texture_index))});
+    list->put(ShortLitIndexed{.x = x1, .y = y1, .z = z0, .l = lighting, .i = FACE_PZ, .u = float(TEXTURE_PX(texture_index)), .v = float(TEXTURE_NY(texture_index))});
+    list->put(ShortLitIndexed{.x = x1, .y = y0, .z = z0, .l = lighting, .i = FACE_PZ, .u = float(TEXTURE_PX(texture_index)), .v = float(TEXTURE_PY(texture_index))});
 
     // PX, PZ -> NX, NZ
-    list->put(ShortLitIndexed{.x = x1, .y = y0, .z = z1,  .l = lighting, .i = FACE_NZ, .u = float(TEXTURE_NX(texture_index)), .v = float(TEXTURE_PY(texture_index))});
-    list->put(ShortLitIndexed{.x = x1, .y = y1, .z = z1,  .l = lighting, .i = FACE_NZ, .u = float(TEXTURE_NX(texture_index)), .v = float(TEXTURE_NY(texture_index))});
-    list->put(ShortLitIndexed{.x = x0, .y = y1, .z = z0,  .l = lighting, .i = FACE_NZ, .u = float(TEXTURE_PX(texture_index)), .v = float(TEXTURE_NY(texture_index))});
-    list->put(ShortLitIndexed{.x = x0, .y = y0, .z = z0,  .l = lighting, .i = FACE_NZ, .u = float(TEXTURE_PX(texture_index)), .v = float(TEXTURE_PY(texture_index))});
+    list->put(ShortLitIndexed{.x = x1, .y = y0, .z = z1, .l = lighting, .i = FACE_NZ, .u = float(TEXTURE_NX(texture_index)), .v = float(TEXTURE_PY(texture_index))});
+    list->put(ShortLitIndexed{.x = x1, .y = y1, .z = z1, .l = lighting, .i = FACE_NZ, .u = float(TEXTURE_NX(texture_index)), .v = float(TEXTURE_NY(texture_index))});
+    list->put(ShortLitIndexed{.x = x0, .y = y1, .z = z0, .l = lighting, .i = FACE_NZ, .u = float(TEXTURE_PX(texture_index)), .v = float(TEXTURE_NY(texture_index))});
+    list->put(ShortLitIndexed{.x = x0, .y = y0, .z = z0, .l = lighting, .i = FACE_NZ, .u = float(TEXTURE_PX(texture_index)), .v = float(TEXTURE_PY(texture_index))});
 
     return 16;
 }
@@ -497,7 +497,83 @@ int render_slab(gertex::DisplayList<ShortLitIndexed> *list, BlockState *block, c
     }
     return vertexCount;
 }
-uint8_t *get_face_colors();
+
+int render_leaves(gertex::DisplayList<ShortLitColored> *list, BlockState *block, const Vec3i &pos)
+{
+    int vertexCount = 0;
+    BlockBase *block_base = block_list[block->id];
+
+    uint8_t *fcolors = get_face_colors();
+    uint8_t r = 0x61;
+    uint8_t g = 0x99;
+    uint8_t b = 0x61;
+    if (block->meta == 2)
+    {
+        r = 0x80;
+        g = 0xA7;
+        b = 0x55;
+    }
+    else if (render_world && !render_world->hell)
+    {
+        float temperature = 0;
+        float humidity = 0;
+        static pnguin::PNGFile color_file(RESOURCES_DIR "textures/misc/foliagecolor.png");
+        ChunkProviderOverworld *overworld_gen = dynamic_cast<ChunkProviderOverworld *>(render_world->chunk_provider);
+        if (overworld_gen)
+        {
+            overworld_gen->terrain_gen->generate_biome_data(pos.x, pos.z, 1, 1);
+            temperature = overworld_gen->terrain_gen->temperature[0];
+            humidity = overworld_gen->terrain_gen->humidity[0];
+        }
+        // Fetch color from the raw texture data
+        humidity *= temperature;
+        int t_x = int((1.0f - temperature) * 255.0f);
+        int h_y = int((1.0f - humidity) * 255.0f);
+        const uint8_t *colors = color_file.get_data() + ((((h_y << 8) | t_x) & 0xFFFF) << 2);
+        r = colors[0];
+        g = colors[1];
+        b = colors[2];
+    }
+    for (uint8_t j = 0; j < 6; j++)
+    {
+        if (!render_world || block_base->should_render_side(render_world, pos, j))
+        {
+            uint8_t ao[4] = {0, 0, 0, 0};
+            uint8_t lighting[4] = {0, 0, 0, 0};
+            ShortLitColored vertices[4];
+            uint8_t index = 0;
+            uint8_t texture_index = get_texture_index(render_world, pos, j, block);
+            get_face_colored(pos, j, texture_index, block, 0, 16, vertices, lighting, ao);
+            if (texture_index >= 240 && texture_index < 250)
+            {
+                // Force full brightness for breaking block override
+                lighting[0] = lighting[1] = lighting[2] = lighting[3] = 255;
+                // Reset ambient occlusion
+                ao[0] = ao[1] = ao[2] = ao[3] = 0;
+            }
+            index = (ao[0] + ao[3] > ao[1] + ao[2]);
+            for (int i = 0; i < 4; i++)
+            {
+                int light_ind = (j + ao[i]) << 2;
+                vertices[i].r = (fcolors[light_ind] / 255.0f * r);
+                vertices[i].g = (fcolors[light_ind | 1] / 255.0f * g);
+                vertices[i].b = (fcolors[light_ind | 2] / 255.0f * b);
+                vertices[i].a = 255;
+                vertices[i].l = lighting[i];
+            }
+            list->put(vertices[index]);
+            index = (index + 1) & 3;
+            list->put(vertices[index]);
+            index = (index + 1) & 3;
+            list->put(vertices[index]);
+            index = (index + 1) & 3;
+            list->put(vertices[index]);
+            vertexCount += 4;
+        }
+    }
+
+    return vertexCount;
+}
 
 int render_grass(gertex::DisplayList<ShortLitColored> *list, BlockState *block, const Vec3i &pos)
 {
@@ -673,10 +749,10 @@ int render_wire(gertex::DisplayList<ShortLitColored> *list, BlockState *block, c
                 v1 -= no_connection_uv_margin;
             }
         }
-        list->put(ShortLitColored{.x = x1, .y = y, .z = z0,.l = lighting, .r = r, .g = g, .b = b, .a = 255, .u = u1, .v = v0});
-        list->put(ShortLitColored{.x = x1, .y = y, .z = z1,.l = lighting, .r = r, .g = g, .b = b, .a = 255, .u = u1, .v = v1});
-        list->put(ShortLitColored{.x = x0, .y = y, .z = z1,.l = lighting, .r = r, .g = g, .b = b, .a = 255, .u = u0, .v = v1});
-        list->put(ShortLitColored{.x = x0, .y = y, .z = z0,.l = lighting, .r = r, .g = g, .b = b, .a = 255, .u = u0, .v = v0});
+        list->put(ShortLitColored{.x = x1, .y = y, .z = z0, .l = lighting, .r = r, .g = g, .b = b, .a = 255, .u = u1, .v = v0});
+        list->put(ShortLitColored{.x = x1, .y = y, .z = z1, .l = lighting, .r = r, .g = g, .b = b, .a = 255, .u = u1, .v = v1});
+        list->put(ShortLitColored{.x = x0, .y = y, .z = z1, .l = lighting, .r = r, .g = g, .b = b, .a = 255, .u = u0, .v = v1});
+        list->put(ShortLitColored{.x = x0, .y = y, .z = z0, .l = lighting, .r = r, .g = g, .b = b, .a = 255, .u = u0, .v = v0});
         vertex_count += 4;
     }
     else
@@ -685,18 +761,18 @@ int render_wire(gertex::DisplayList<ShortLitColored> *list, BlockState *block, c
         u1 += TEXTURE_BLOCK_SIZE;
         if (state == 1)
         {
-            list->put(ShortLitColored{.x = x1, .y = y, .z = z0,.l = lighting, .r = r, .g = g, .b = b, .a = 255, .u = u0, .v = v1});
-            list->put(ShortLitColored{.x = x1, .y = y, .z = z1,.l = lighting, .r = r, .g = g, .b = b, .a = 255, .u = u0, .v = v0});
-            list->put(ShortLitColored{.x = x0, .y = y, .z = z1,.l = lighting, .r = r, .g = g, .b = b, .a = 255, .u = u1, .v = v0});
-            list->put(ShortLitColored{.x = x0, .y = y, .z = z0,.l = lighting, .r = r, .g = g, .b = b, .a = 255, .u = u1, .v = v1});
+            list->put(ShortLitColored{.x = x1, .y = y, .z = z0, .l = lighting, .r = r, .g = g, .b = b, .a = 255, .u = u0, .v = v1});
+            list->put(ShortLitColored{.x = x1, .y = y, .z = z1, .l = lighting, .r = r, .g = g, .b = b, .a = 255, .u = u0, .v = v0});
+            list->put(ShortLitColored{.x = x0, .y = y, .z = z1, .l = lighting, .r = r, .g = g, .b = b, .a = 255, .u = u1, .v = v0});
+            list->put(ShortLitColored{.x = x0, .y = y, .z = z0, .l = lighting, .r = r, .g = g, .b = b, .a = 255, .u = u1, .v = v1});
             vertex_count += 4;
         }
         else if (state == 2)
         {
-            list->put(ShortLitColored{.x = x1, .y = y, .z = z0,.l = lighting, .r = r, .g = g, .b = b, .a = 255, .u = u0, .v = v1});
-            list->put(ShortLitColored{.x = x1, .y = y, .z = z1,.l = lighting, .r = r, .g = g, .b = b, .a = 255, .u = u1, .v = v1});
-            list->put(ShortLitColored{.x = x0, .y = y, .z = z1,.l = lighting, .r = r, .g = g, .b = b, .a = 255, .u = u1, .v = v0});
-            list->put(ShortLitColored{.x = x0, .y = y, .z = z0,.l = lighting, .r = r, .g = g, .b = b, .a = 255, .u = u0, .v = v0});
+            list->put(ShortLitColored{.x = x1, .y = y, .z = z0, .l = lighting, .r = r, .g = g, .b = b, .a = 255, .u = u0, .v = v1});
+            list->put(ShortLitColored{.x = x1, .y = y, .z = z1, .l = lighting, .r = r, .g = g, .b = b, .a = 255, .u = u1, .v = v1});
+            list->put(ShortLitColored{.x = x0, .y = y, .z = z1, .l = lighting, .r = r, .g = g, .b = b, .a = 255, .u = u1, .v = v0});
+            list->put(ShortLitColored{.x = x0, .y = y, .z = z0, .l = lighting, .r = r, .g = g, .b = b, .a = 255, .u = u0, .v = v0});
             vertex_count += 4;
         }
         u0 -= TEXTURE_BLOCK_SIZE;
@@ -710,37 +786,37 @@ int render_wire(gertex::DisplayList<ShortLitColored> *list, BlockState *block, c
         // Wall -X
         if (has_diagonal_connection[0])
         {
-            list->put(ShortLitColored{.x = int16_t(x + 2), .y = int16_t(y + 32), .z = z0,.l = lighting, .r = r, .g = g, .b = b, .a = 255, .u = u1, .v = v1});
-            list->put(ShortLitColored{.x = int16_t(x + 2), .y = y, .z = z0,.l = lighting, .r = r, .g = g, .b = b, .a = 255, .u = u0, .v = v1});
-            list->put(ShortLitColored{.x = int16_t(x + 2), .y = y, .z = z1,.l = lighting, .r = r, .g = g, .b = b, .a = 255, .u = u0, .v = v0});
-            list->put(ShortLitColored{.x = int16_t(x + 2), .y = int16_t(y + 32), .z = z1,.l = lighting, .r = r, .g = g, .b = b, .a = 255, .u = u1, .v = v0});
+            list->put(ShortLitColored{.x = int16_t(x + 2), .y = int16_t(y + 32), .z = z0, .l = lighting, .r = r, .g = g, .b = b, .a = 255, .u = u1, .v = v1});
+            list->put(ShortLitColored{.x = int16_t(x + 2), .y = y, .z = z0, .l = lighting, .r = r, .g = g, .b = b, .a = 255, .u = u0, .v = v1});
+            list->put(ShortLitColored{.x = int16_t(x + 2), .y = y, .z = z1, .l = lighting, .r = r, .g = g, .b = b, .a = 255, .u = u0, .v = v0});
+            list->put(ShortLitColored{.x = int16_t(x + 2), .y = int16_t(y + 32), .z = z1, .l = lighting, .r = r, .g = g, .b = b, .a = 255, .u = u1, .v = v0});
             vertex_count += 4;
         }
         // Wall +X
         if (has_diagonal_connection[1])
         {
-            list->put(ShortLitColored{.x = int16_t(x + 30), .y = y, .z = z0,.l = lighting, .r = r, .g = g, .b = b, .a = 255, .u = u0, .v = v0});
-            list->put(ShortLitColored{.x = int16_t(x + 30), .y = int16_t(y + 32), .z = z0,.l = lighting, .r = r, .g = g, .b = b, .a = 255, .u = u1, .v = v0});
-            list->put(ShortLitColored{.x = int16_t(x + 30), .y = int16_t(y + 32), .z = z1,.l = lighting, .r = r, .g = g, .b = b, .a = 255, .u = u1, .v = v1});
-            list->put(ShortLitColored{.x = int16_t(x + 30), .y = y, .z = z1,.l = lighting, .r = r, .g = g, .b = b, .a = 255, .u = u0, .v = v1});
+            list->put(ShortLitColored{.x = int16_t(x + 30), .y = y, .z = z0, .l = lighting, .r = r, .g = g, .b = b, .a = 255, .u = u0, .v = v0});
+            list->put(ShortLitColored{.x = int16_t(x + 30), .y = int16_t(y + 32), .z = z0, .l = lighting, .r = r, .g = g, .b = b, .a = 255, .u = u1, .v = v0});
+            list->put(ShortLitColored{.x = int16_t(x + 30), .y = int16_t(y + 32), .z = z1, .l = lighting, .r = r, .g = g, .b = b, .a = 255, .u = u1, .v = v1});
+            list->put(ShortLitColored{.x = int16_t(x + 30), .y = y, .z = z1, .l = lighting, .r = r, .g = g, .b = b, .a = 255, .u = u0, .v = v1});
             vertex_count += 4;
         }
         // Wall -Z
         if (has_diagonal_connection[2])
         {
-            list->put(ShortLitColored{.x = x0, .y = y, .z = int16_t(z + 2),.l = lighting, .r = r, .g = g, .b = b, .a = 255, .u = u0, .v = v0});
-            list->put(ShortLitColored{.x = x0, .y = int16_t(y + 32), .z = int16_t(z + 2),.l = lighting, .r = r, .g = g, .b = b, .a = 255, .u = u1, .v = v0});
-            list->put(ShortLitColored{.x = x1, .y = int16_t(y + 32), .z = int16_t(z + 2),.l = lighting, .r = r, .g = g, .b = b, .a = 255, .u = u1, .v = v1});
-            list->put(ShortLitColored{.x = x1, .y = y, .z = int16_t(z + 2),.l = lighting, .r = r, .g = g, .b = b, .a = 255, .u = u0, .v = v1});
+            list->put(ShortLitColored{.x = x0, .y = y, .z = int16_t(z + 2), .l = lighting, .r = r, .g = g, .b = b, .a = 255, .u = u0, .v = v0});
+            list->put(ShortLitColored{.x = x0, .y = int16_t(y + 32), .z = int16_t(z + 2), .l = lighting, .r = r, .g = g, .b = b, .a = 255, .u = u1, .v = v0});
+            list->put(ShortLitColored{.x = x1, .y = int16_t(y + 32), .z = int16_t(z + 2), .l = lighting, .r = r, .g = g, .b = b, .a = 255, .u = u1, .v = v1});
+            list->put(ShortLitColored{.x = x1, .y = y, .z = int16_t(z + 2), .l = lighting, .r = r, .g = g, .b = b, .a = 255, .u = u0, .v = v1});
             vertex_count += 4;
         }
         // Wall +Z
         if (has_diagonal_connection[3])
         {
-            list->put(ShortLitColored{.x = x0, .y = int16_t(y + 32), .z = int16_t(z + 30),.l = lighting, .r = r, .g = g, .b = b, .a = 255, .u = u1, .v = v1});
-            list->put(ShortLitColored{.x = x0, .y = y, .z = int16_t(z + 30),.l = lighting, .r = r, .g = g, .b = b, .a = 255, .u = u0, .v = v1});
-            list->put(ShortLitColored{.x = x1, .y = y, .z = int16_t(z + 30),.l = lighting, .r = r, .g = g, .b = b, .a = 255, .u = u0, .v = v0});
-            list->put(ShortLitColored{.x = x1, .y = int16_t(y + 32), .z = int16_t(z + 30),.l = lighting, .r = r, .g = g, .b = b, .a = 255, .u = u1, .v = v0});
+            list->put(ShortLitColored{.x = x0, .y = int16_t(y + 32), .z = int16_t(z + 30), .l = lighting, .r = r, .g = g, .b = b, .a = 255, .u = u1, .v = v1});
+            list->put(ShortLitColored{.x = x0, .y = y, .z = int16_t(z + 30), .l = lighting, .r = r, .g = g, .b = b, .a = 255, .u = u0, .v = v1});
+            list->put(ShortLitColored{.x = x1, .y = y, .z = int16_t(z + 30), .l = lighting, .r = r, .g = g, .b = b, .a = 255, .u = u0, .v = v0});
+            list->put(ShortLitColored{.x = x1, .y = int16_t(y + 32), .z = int16_t(z + 30), .l = lighting, .r = r, .g = g, .b = b, .a = 255, .u = u1, .v = v0});
             vertex_count += 4;
         }
     }
