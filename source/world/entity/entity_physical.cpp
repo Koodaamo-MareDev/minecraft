@@ -135,8 +135,8 @@ void EntityPhysical::tick()
             for (int i = 0; i < 1 + width * 20; i++)
             {
                 // Randomize the particle position and velocity
-                particle.position = position + Vec3f(rng.nextFloat() * 2 - 1, 0, rng.nextFloat() * 2 - 1) * width;
-                particle.position.y = std::floor(aabb.min.y + 1);
+                particle.position = position - Vec3f(0.5, 0.5, 0.5) + Vec3f(rng.nextFloat() * 2 - 1, 0, rng.nextFloat() * 2 - 1) * width;
+                particle.position.y = aabb.min.y + 0.25;
                 particle.velocity = velocity;
                 particle.velocity.y -= 0.2 * rng.nextFloat();
 
@@ -152,8 +152,8 @@ void EntityPhysical::tick()
             {
                 particle.u = rng.nextInt(4) + 3;
                 // Randomize the particle position and velocity
-                particle.position = position + Vec3f(rng.nextFloat() * 2 - 1, 0, rng.nextFloat() * 2 - 1) * width;
-                particle.position.y = std::floor(aabb.min.y + 1);
+                particle.position = position - Vec3f(0.5, 0.5, 0.5) + Vec3f(rng.nextFloat() * 2 - 1, 0, rng.nextFloat() * 2 - 1) * width;
+                particle.position.y = aabb.min.y + 0.25;
                 particle.velocity = velocity;
 
                 // Randomize life time

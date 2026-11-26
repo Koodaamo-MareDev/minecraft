@@ -705,8 +705,8 @@ void World::destroy_block(const Vec3i pos, BlockState *old_block)
     particle.type = PTYPE_BLOCK_BREAK;
     particle.size = 8;
     particle.brightness = 0xFF;
-    int u = PARTICLE_X(texture_index);
-    int v = PARTICLE_Y(texture_index);
+    int u = (texture_index & 0x0F) << 4;
+    int v = texture_index & 0xF0;
     for (int i = 0; i < 64; i++)
     {
         // Randomize the particle position and velocity
@@ -940,8 +940,8 @@ void World::draw_scene(bool opaque)
 
     {
         gertex::GXState state = gertex::get_state();
-        gertex::set_color_format(0, GX_DIRECT);
-        gertex::set_color_format(1, GX_INDEX8);
+        gertex::set_color_format(0, GX_INDEX8);
+        gertex::set_color_format(1, GX_DIRECT);
         for (std::pair<Section *, VBO *> &pair : colored_sections_to_draw)
         {
             Section *&sect = pair.first;
@@ -1122,8 +1122,8 @@ void World::draw_selected_block()
 
     gertex::use_matrix(matrix);
 
-    uint16_t tex_x = PARTICLE_X(texture_index);
-    uint16_t tex_y = PARTICLE_Y(texture_index);
+    uint16_t tex_x = (texture_index & 0x0F) << 4;
+    uint16_t tex_y = texture_index & 0xF0;
 
     // Opaque pass - items are always drawn in the opaque pass
     GX_SetZMode(GX_TRUE, GX_ALWAYS, GX_TRUE);
@@ -1164,9 +1164,11 @@ void World::draw_bounds(AABB *bounds)
     gertex::GXState state = gertex::get_state();
 
     // Use blending mode for block breaking animation
+    gertex::set_pos_precision(GX_F32, 0);
     gertex::set_blending(gertex::GXBlendMode::multiply2);
 
-    GX_BeginGroup(GX_LINES, 24);
+    gertex::DisplayList<FloatLitColored> displist;
+    displist.begin(GX_LINES, 24);
 
     AABB aabb = *bounds;
     Vec3f min = aabb.min;
@@ -1178,7 +1180,7 @@ void World::draw_bounds(AABB *bounds)
         {
             for (int k = 0; k < 2; k++)
             {
-                GX_Vertex(Vertex(min + Vec3f(size.x * k, size.y * i, size.z * j), 0, 0, 127, 127, 127));
+                displist.put(FloatLitColored{.x = min.x + size.x * k, .y = min.y + size.y * i, .z = min.z + size.z * j, .l = 255, .r = 127, .g = 127, .b = 127, .a = 255, .u = 0, .v = 0});
             }
         }
     }
@@ -1188,7 +1190,7 @@ void World::draw_bounds(AABB *bounds)
         {
             for (int k = 0; k < 2; k++)
             {
-                GX_Vertex(Vertex(min + Vec3f(size.x * i, size.y * k, size.z * j), 0, 0, 127, 127, 127));
+                displist.put(FloatLitColored{.x = min.x + size.x * i, .y = min.y + size.y * k, .z = min.z + size.z * j, .l = 255, .r = 127, .g = 127, .b = 127, .a = 255, .u = 0, .v = 0});
             }
         }
     }
@@ -1198,11 +1200,11 @@ void World::draw_bounds(AABB *bounds)
         {
             for (int k = 0; k < 2; k++)
             {
-                GX_Vertex(Vertex(min + Vec3f(size.x * i, size.y * j, size.z * k), 0, 0, 127, 127, 127));
+                displist.put(FloatLitColored{.x = min.x + size.x * i, .y = min.y + size.y * j, .z = min.z + size.z * k, .l = 255, .r = 127, .g = 127, .b = 127, .a = 255, .u = 0, .v = 0});
             }
         }
     }
-    GX_EndGroup();
+    displist.execute();
 
     // Restore the previous state
     gertex::set_state(state);
@@ -1533,8 +1535,8 @@ void World::update_player()
                     particle.size = 8;
                     particle.brightness = 0xFF;
                     int texture_index = get_default_texture_index(targeted_block->blockid);
-                    int u = PARTICLE_X(texture_index);
-                    int v = PARTICLE_Y(texture_index);
+                    int u = (texture_index & 0x0F) << 4;
+                    int v = texture_index & 0xF0;
 
                     bool hitbox = false;
                     AABB &target_bounds = player.raycast_target_bounds;
@@ -1614,7 +1616,7 @@ void World::set_hell(bool hell)
     {
         // Set the light map to the nether light map
         memcpy(light_map, light_nether_rgba, 1024); // 256 * 4
-        GX_SetArray(GX_VA_CLR1, light_map, 4 * sizeof(u8));
+        DCFlushRange(light_map, 1024);
         GX_InvVtxCache();
     }
 

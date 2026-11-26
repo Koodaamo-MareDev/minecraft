@@ -38,6 +38,9 @@ void Gui::draw_active()
     if (gui_stack.empty())
         return;
 
+    gertex::set_color_format(0, GX_INDEX8);
+    gertex::set_color_format(1, GX_DIRECT);
+    gertex::set_pos_precision(GX_S16, 0);
     gertex::use_matrix(gui_item_matrix);
 
     gui_stack.back()->draw();
@@ -117,6 +120,7 @@ void Gui::draw_text(int x, int y, std::string text, GXColor color)
     gertex::set_pos_precision(GX_S16, 0);
 
     // Enable direct colors
+    gertex::set_color_format(0, GX_INDEX8);
     gertex::set_color_format(1, GX_DIRECT);
 
     use_texture(font_texture);

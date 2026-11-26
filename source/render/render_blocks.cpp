@@ -5,13 +5,14 @@
 #include <world/chunk.hpp>
 #include <block/blocks.hpp>
 #include <registry/block_list.hpp>
+#include <registry/vertex_types.hpp>
 #include <render/render.hpp>
 #include <gertex/displaylist.hpp>
 #include <blocks/block_redstone_wire.hpp>
 #include <world/chunkprovider.hpp>
 #include <pnguin/png_loader.hpp>
 
-static std::map<RenderType, std::function<int(gertex::DisplayList<gertex::Vertex16> *list, BlockState *, const Vec3i &)>> render_functions = {
+static std::map<RenderType, std::function<int(gertex::DisplayList<ShortLitIndexed> *list, BlockState *, const Vec3i &)>> render_functions = {
     {RenderType::full, render_cube_special},
     {RenderType::full_special, render_cube_special},
     {RenderType::cross, render_cross},
@@ -20,12 +21,12 @@ static std::map<RenderType, std::function<int(gertex::DisplayList<gertex::Vertex
     {RenderType::special, render_special},
     {RenderType::fluid, render_nothing}};
 
-int render_nothing(gertex::DisplayList<gertex::Vertex16> *list, BlockState *block, const Vec3i &pos)
+int render_nothing(gertex::DisplayList<ShortLitIndexed> *list, BlockState *block, const Vec3i &pos)
 {
     return 0;
 }
 
-int render_inverted_cube_special(gertex::DisplayList<gertex::Vertex16> *list, BlockState *block, const Vec3i &pos)
+int render_inverted_cube_special(gertex::DisplayList<ShortLitIndexed> *list, BlockState *block, const Vec3i &pos)
 {
     int vertexCount = 0;
     BlockBase *b = block_list[block->id];
@@ -37,7 +38,7 @@ int render_inverted_cube_special(gertex::DisplayList<gertex::Vertex16> *list, Bl
     return vertexCount;
 }
 
-int render_cube_special(gertex::DisplayList<gertex::Vertex16> *list, BlockState *block, const Vec3i &pos)
+int render_cube_special(gertex::DisplayList<ShortLitIndexed> *list, BlockState *block, const Vec3i &pos)
 {
     int vertexCount = 0;
     BlockBase *b = block_list[block->id];
@@ -49,7 +50,7 @@ int render_cube_special(gertex::DisplayList<gertex::Vertex16> *list, BlockState 
     return vertexCount;
 }
 
-int render_special(gertex::DisplayList<gertex::Vertex16> *list, BlockState *block, const Vec3i &pos)
+int render_special(gertex::DisplayList<ShortLitIndexed> *list, BlockState *block, const Vec3i &pos)
 {
     switch (block->blockid)
     {
@@ -68,29 +69,29 @@ int render_special(gertex::DisplayList<gertex::Vertex16> *list, BlockState *bloc
     }
 }
 
-int render_flat_ground(gertex::DisplayList<gertex::Vertex16> *list, BlockState *block, const Vec3i &pos)
+int render_flat_ground(gertex::DisplayList<ShortLitIndexed> *list, BlockState *block, const Vec3i &pos)
 {
     uint8_t lighting = block->light;
     Vec3i local_pos(pos.x & 0xF, pos.y & 0xF, pos.z & 0xF);
     Vec3f vertex_pos(local_pos.x, local_pos.y, local_pos.z);
     uint32_t texture_index = get_face_texture_index(block, FACE_PY);
 
-    int16_t x = (local_pos.x << BASE3D_POS_FRAC_BITS) - (BASE3D_POS_FRAC >> 1);
+    int16_t x = (local_pos.x << BASE3D_POS_FRAC_BITS) - 16;
     int16_t y = (local_pos.y << BASE3D_POS_FRAC_BITS) - 14;
-    int16_t z = (local_pos.z << BASE3D_POS_FRAC_BITS) - (BASE3D_POS_FRAC >> 1);
+    int16_t z = (local_pos.z << BASE3D_POS_FRAC_BITS) - 16;
 
-    int16_t x1 = ((local_pos.x + 1) << BASE3D_POS_FRAC_BITS) - (BASE3D_POS_FRAC >> 1);
-    int16_t z1 = ((local_pos.z + 1) << BASE3D_POS_FRAC_BITS) - (BASE3D_POS_FRAC >> 1);
+    int16_t x1 = ((local_pos.x + 1) << BASE3D_POS_FRAC_BITS) - 16;
+    int16_t z1 = ((local_pos.z + 1) << BASE3D_POS_FRAC_BITS) - 16;
 
-    list->put(gertex::Vertex16{.x = x1, .y = y, .z = z, .nrm = FACE_PY, .i = lighting, .u = float(TEXTURE_NX(texture_index)), .v = float(TEXTURE_PY(texture_index))});
-    list->put(gertex::Vertex16{.x = x1, .y = y, .z = z1, .nrm = FACE_PY, .i = lighting, .u = float(TEXTURE_NX(texture_index)), .v = float(TEXTURE_NY(texture_index))});
-    list->put(gertex::Vertex16{.x = x, .y = y, .z = z1, .nrm = FACE_PY, .i = lighting, .u = float(TEXTURE_PX(texture_index)), .v = float(TEXTURE_NY(texture_index))});
-    list->put(gertex::Vertex16{.x = x, .y = y, .z = z, .nrm = FACE_PY, .i = lighting, .u = float(TEXTURE_PX(texture_index)), .v = float(TEXTURE_PY(texture_index))});
+    list->put(ShortLitIndexed{.x = x1, .y = y, .z = z, .l = lighting, .i = FACE_PY, .u = float(TEXTURE_NX(texture_index)), .v = float(TEXTURE_PY(texture_index))});
+    list->put(ShortLitIndexed{.x = x1, .y = y, .z = z1, .l = lighting, .i = FACE_PY, .u = float(TEXTURE_NX(texture_index)), .v = float(TEXTURE_NY(texture_index))});
+    list->put(ShortLitIndexed{.x = x, .y = y, .z = z1, .l = lighting, .i = FACE_PY, .u = float(TEXTURE_PX(texture_index)), .v = float(TEXTURE_NY(texture_index))});
+    list->put(ShortLitIndexed{.x = x, .y = y, .z = z, .l = lighting, .i = FACE_PY, .u = float(TEXTURE_PX(texture_index)), .v = float(TEXTURE_PY(texture_index))});
 
     return 4;
 }
 
-int render_snow_layer(gertex::DisplayList<gertex::Vertex16> *list, BlockState *block, const Vec3i &pos)
+int render_snow_layer(gertex::DisplayList<ShortLitIndexed> *list, BlockState *block, const Vec3i &pos)
 {
     Vec3i local_pos(pos.x & 0xF, pos.y & 0xF, pos.z & 0xF);
     Vec3f vertex_pos(local_pos.x, local_pos.y, local_pos.z);
@@ -127,7 +128,7 @@ int render_snow_layer(gertex::DisplayList<gertex::Vertex16> *list, BlockState *b
     return vertexCount;
 }
 
-int render_torch(gertex::DisplayList<gertex::Vertex16> *list, BlockState *block, const Vec3i &pos)
+int render_torch(gertex::DisplayList<ShortLitIndexed> *list, BlockState *block, const Vec3i &pos)
 {
     Vec3i local_pos(pos.x & 0xF, pos.y & 0xF, pos.z & 0xF);
     Vec3f vertex_pos(local_pos.x, local_pos.y + 0.1875, local_pos.z);
@@ -151,45 +152,45 @@ int render_torch(gertex::DisplayList<gertex::Vertex16> *list, BlockState *block,
     }
 }
 
-int render_torch_with_angle(gertex::DisplayList<gertex::Vertex16> *list, BlockState *block, const Vec3f &vertex_pos, float ax, float az)
+int render_torch_with_angle(gertex::DisplayList<ShortLitIndexed> *list, BlockState *block, const Vec3f &vertex_pos, float ax, float az)
 {
     uint8_t lighting = block->light;
     uint32_t texture_index = get_default_texture_index(block->blockid);
 
     // Negative X side
-    list->put(gertex::Vertex16{.x = int16_t(-2 + vertex_pos.x * 32 + ax * 16), int16_t(vertex_pos.y * 32 - 16), int16_t(vertex_pos.z * 32 - 16 + az * 16), .nrm = FACE_NX, .i = lighting, .u = float(TEXTURE_NX(texture_index)), .v = float(TEXTURE_PY(texture_index))});
-    list->put(gertex::Vertex16{.x = int16_t(-2 + vertex_pos.x * 32), int16_t(vertex_pos.y * 32 + 16), int16_t(vertex_pos.z * 32 - 16), .nrm = FACE_NX, .i = lighting, .u = float(TEXTURE_NX(texture_index)), .v = float(TEXTURE_NY(texture_index))});
-    list->put(gertex::Vertex16{.x = int16_t(-2 + vertex_pos.x * 32), int16_t(vertex_pos.y * 32 + 16), int16_t(vertex_pos.z * 32 + 16), .nrm = FACE_NX, .i = lighting, .u = float(TEXTURE_PX(texture_index)), .v = float(TEXTURE_NY(texture_index))});
-    list->put(gertex::Vertex16{.x = int16_t(-2 + vertex_pos.x * 32 + ax * 16), int16_t(vertex_pos.y * 32 - 16), int16_t(vertex_pos.z * 32 + 16 + az * 16), .nrm = FACE_NX, .i = lighting, .u = float(TEXTURE_PX(texture_index)), .v = float(TEXTURE_PY(texture_index))});
+    list->put(ShortLitIndexed{.x = int16_t(-2 + vertex_pos.x * 32 + ax * 16), int16_t(vertex_pos.y * 32 - 16), int16_t(vertex_pos.z * 32 - 16 + az * 16),  .l = lighting, .i = FACE_NX, .u = float(TEXTURE_NX(texture_index)), .v = float(TEXTURE_PY(texture_index))});
+    list->put(ShortLitIndexed{.x = int16_t(-2 + vertex_pos.x * 32), int16_t(vertex_pos.y * 32 + 16), int16_t(vertex_pos.z * 32 - 16),  .l = lighting, .i = FACE_NX, .u = float(TEXTURE_NX(texture_index)), .v = float(TEXTURE_NY(texture_index))});
+    list->put(ShortLitIndexed{.x = int16_t(-2 + vertex_pos.x * 32), int16_t(vertex_pos.y * 32 + 16), int16_t(vertex_pos.z * 32 + 16),  .l = lighting, .i = FACE_NX, .u = float(TEXTURE_PX(texture_index)), .v = float(TEXTURE_NY(texture_index))});
+    list->put(ShortLitIndexed{.x = int16_t(-2 + vertex_pos.x * 32 + ax * 16), int16_t(vertex_pos.y * 32 - 16), int16_t(vertex_pos.z * 32 + 16 + az * 16),  .l = lighting, .i = FACE_NX, .u = float(TEXTURE_PX(texture_index)), .v = float(TEXTURE_PY(texture_index))});
 
     // Positive X side
-    list->put(gertex::Vertex16{.x = int16_t(+2 + vertex_pos.x * 32 + ax * 16), int16_t(vertex_pos.y * 32 + -16), int16_t(vertex_pos.z * 32 + 16 + az * 16), .nrm = FACE_PX, .i = lighting, .u = float(TEXTURE_PX(texture_index)), .v = float(TEXTURE_PY(texture_index))});
-    list->put(gertex::Vertex16{.x = int16_t(+2 + vertex_pos.x * 32), int16_t(vertex_pos.y * 32 + 16), int16_t(vertex_pos.z * 32 + 16), .nrm = FACE_PX, .i = lighting, .u = float(TEXTURE_PX(texture_index)), .v = float(TEXTURE_NY(texture_index))});
-    list->put(gertex::Vertex16{.x = int16_t(+2 + vertex_pos.x * 32), int16_t(vertex_pos.y * 32 + 16), int16_t(vertex_pos.z * 32 - 16), .nrm = FACE_PX, .i = lighting, .u = float(TEXTURE_NX(texture_index)), .v = float(TEXTURE_NY(texture_index))});
-    list->put(gertex::Vertex16{.x = int16_t(+2 + vertex_pos.x * 32 + ax * 16), int16_t(vertex_pos.y * 32 + -16), int16_t(vertex_pos.z * 32 - 16 + az * 16), .nrm = FACE_PX, .i = lighting, .u = float(TEXTURE_NX(texture_index)), .v = float(TEXTURE_PY(texture_index))});
+    list->put(ShortLitIndexed{.x = int16_t(+2 + vertex_pos.x * 32 + ax * 16), int16_t(vertex_pos.y * 32 + -16), int16_t(vertex_pos.z * 32 + 16 + az * 16),  .l = lighting, .i = FACE_PX, .u = float(TEXTURE_PX(texture_index)), .v = float(TEXTURE_PY(texture_index))});
+    list->put(ShortLitIndexed{.x = int16_t(+2 + vertex_pos.x * 32), int16_t(vertex_pos.y * 32 + 16), int16_t(vertex_pos.z * 32 + 16),  .l = lighting, .i = FACE_PX, .u = float(TEXTURE_PX(texture_index)), .v = float(TEXTURE_NY(texture_index))});
+    list->put(ShortLitIndexed{.x = int16_t(+2 + vertex_pos.x * 32), int16_t(vertex_pos.y * 32 + 16), int16_t(vertex_pos.z * 32 - 16),  .l = lighting, .i = FACE_PX, .u = float(TEXTURE_NX(texture_index)), .v = float(TEXTURE_NY(texture_index))});
+    list->put(ShortLitIndexed{.x = int16_t(+2 + vertex_pos.x * 32 + ax * 16), int16_t(vertex_pos.y * 32 + -16), int16_t(vertex_pos.z * 32 - 16 + az * 16),  .l = lighting, .i = FACE_PX, .u = float(TEXTURE_NX(texture_index)), .v = float(TEXTURE_PY(texture_index))});
 
     // Negative Z side
-    list->put(gertex::Vertex16{.x = int16_t(+16 + vertex_pos.x * 32 + ax * 16), int16_t(vertex_pos.y * 32 + -16), int16_t(vertex_pos.z * 32 - 2 + az * 16), .nrm = FACE_NZ, .i = lighting, .u = float(TEXTURE_PX(texture_index)), .v = float(TEXTURE_PY(texture_index))});
-    list->put(gertex::Vertex16{.x = int16_t(+16 + vertex_pos.x * 32), int16_t(vertex_pos.y * 32 + 16), int16_t(vertex_pos.z * 32 - 2), .nrm = FACE_NZ, .i = lighting, .u = float(TEXTURE_PX(texture_index)), .v = float(TEXTURE_NY(texture_index))});
-    list->put(gertex::Vertex16{.x = int16_t(-16 + vertex_pos.x * 32), int16_t(vertex_pos.y * 32 + 16), int16_t(vertex_pos.z * 32 - 2), .nrm = FACE_NZ, .i = lighting, .u = float(TEXTURE_NX(texture_index)), .v = float(TEXTURE_NY(texture_index))});
-    list->put(gertex::Vertex16{.x = int16_t(-16 + vertex_pos.x * 32 + ax * 16), int16_t(vertex_pos.y * 32 + -16), int16_t(vertex_pos.z * 32 - 2 + az * 16), .nrm = FACE_NZ, .i = lighting, .u = float(TEXTURE_NX(texture_index)), .v = float(TEXTURE_PY(texture_index))});
+    list->put(ShortLitIndexed{.x = int16_t(+16 + vertex_pos.x * 32 + ax * 16), int16_t(vertex_pos.y * 32 + -16), int16_t(vertex_pos.z * 32 - 2 + az * 16),  .l = lighting, .i = FACE_NZ, .u = float(TEXTURE_PX(texture_index)), .v = float(TEXTURE_PY(texture_index))});
+    list->put(ShortLitIndexed{.x = int16_t(+16 + vertex_pos.x * 32), int16_t(vertex_pos.y * 32 + 16), int16_t(vertex_pos.z * 32 - 2),  .l = lighting, .i = FACE_NZ, .u = float(TEXTURE_PX(texture_index)), .v = float(TEXTURE_NY(texture_index))});
+    list->put(ShortLitIndexed{.x = int16_t(-16 + vertex_pos.x * 32), int16_t(vertex_pos.y * 32 + 16), int16_t(vertex_pos.z * 32 - 2),  .l = lighting, .i = FACE_NZ, .u = float(TEXTURE_NX(texture_index)), .v = float(TEXTURE_NY(texture_index))});
+    list->put(ShortLitIndexed{.x = int16_t(-16 + vertex_pos.x * 32 + ax * 16), int16_t(vertex_pos.y * 32 + -16), int16_t(vertex_pos.z * 32 - 2 + az * 16),  .l = lighting, .i = FACE_NZ, .u = float(TEXTURE_NX(texture_index)), .v = float(TEXTURE_PY(texture_index))});
 
     // Positive Z side
-    list->put(gertex::Vertex16{.x = int16_t(-16 + vertex_pos.x * 32 + ax * 16), int16_t(vertex_pos.y * 32 + -16), int16_t(vertex_pos.z * 32 + 2 + az * 16), .nrm = FACE_PZ, .i = lighting, .u = float(TEXTURE_NX(texture_index)), .v = float(TEXTURE_PY(texture_index))});
-    list->put(gertex::Vertex16{.x = int16_t(-16 + vertex_pos.x * 32), int16_t(vertex_pos.y * 32 + 16), int16_t(vertex_pos.z * 32 + 2), .nrm = FACE_PZ, .i = lighting, .u = float(TEXTURE_NX(texture_index)), .v = float(TEXTURE_NY(texture_index))});
-    list->put(gertex::Vertex16{.x = int16_t(+16 + vertex_pos.x * 32), int16_t(vertex_pos.y * 32 + 16), int16_t(vertex_pos.z * 32 + 2), .nrm = FACE_PZ, .i = lighting, .u = float(TEXTURE_PX(texture_index)), .v = float(TEXTURE_NY(texture_index))});
-    list->put(gertex::Vertex16{.x = int16_t(+16 + vertex_pos.x * 32 + ax * 16), int16_t(vertex_pos.y * 32 + -16), int16_t(vertex_pos.z * 32 + 2 + az * 16), .nrm = FACE_PZ, .i = lighting, .u = float(TEXTURE_PX(texture_index)), .v = float(TEXTURE_PY(texture_index))});
+    list->put(ShortLitIndexed{.x = int16_t(-16 + vertex_pos.x * 32 + ax * 16), int16_t(vertex_pos.y * 32 + -16), int16_t(vertex_pos.z * 32 + 2 + az * 16),  .l = lighting, .i = FACE_PZ, .u = float(TEXTURE_NX(texture_index)), .v = float(TEXTURE_PY(texture_index))});
+    list->put(ShortLitIndexed{.x = int16_t(-16 + vertex_pos.x * 32), int16_t(vertex_pos.y * 32 + 16), int16_t(vertex_pos.z * 32 + 2),  .l = lighting, .i = FACE_PZ, .u = float(TEXTURE_NX(texture_index)), .v = float(TEXTURE_NY(texture_index))});
+    list->put(ShortLitIndexed{.x = int16_t(+16 + vertex_pos.x * 32), int16_t(vertex_pos.y * 32 + 16), int16_t(vertex_pos.z * 32 + 2),  .l = lighting, .i = FACE_PZ, .u = float(TEXTURE_PX(texture_index)), .v = float(TEXTURE_NY(texture_index))});
+    list->put(ShortLitIndexed{.x = int16_t(+16 + vertex_pos.x * 32 + ax * 16), int16_t(vertex_pos.y * 32 + -16), int16_t(vertex_pos.z * 32 + 2 + az * 16),  .l = lighting, .i = FACE_PZ, .u = float(TEXTURE_PX(texture_index)), .v = float(TEXTURE_PY(texture_index))});
 
     // Top side
-    list->put(gertex::Vertex16{.x = int16_t(+2 + vertex_pos.x * 32 + ax * 6), int16_t(vertex_pos.y * 32 + 4), int16_t(-2 + vertex_pos.z * 32 + az * 6), .nrm = FACE_PY, .i = lighting, .u = float(TEXTURE_X(texture_index) + 7. * BASE3D_PIXEL_UV_SCALE), .v = float(TEXTURE_Y(texture_index) + 8. * BASE3D_PIXEL_UV_SCALE)});
-    list->put(gertex::Vertex16{.x = int16_t(+2 + vertex_pos.x * 32 + ax * 6), int16_t(vertex_pos.y * 32 + 4), int16_t(+2 + vertex_pos.z * 32 + az * 6), .nrm = FACE_PY, .i = lighting, .u = float(TEXTURE_X(texture_index) + 9. * BASE3D_PIXEL_UV_SCALE), .v = float(TEXTURE_Y(texture_index) + 8. * BASE3D_PIXEL_UV_SCALE)});
-    list->put(gertex::Vertex16{.x = int16_t(-2 + vertex_pos.x * 32 + ax * 6), int16_t(vertex_pos.y * 32 + 4), int16_t(+2 + vertex_pos.z * 32 + az * 6), .nrm = FACE_PY, .i = lighting, .u = float(TEXTURE_X(texture_index) + 9. * BASE3D_PIXEL_UV_SCALE), .v = float(TEXTURE_Y(texture_index) + 6. * BASE3D_PIXEL_UV_SCALE)});
-    list->put(gertex::Vertex16{.x = int16_t(-2 + vertex_pos.x * 32 + ax * 6), int16_t(vertex_pos.y * 32 + 4), int16_t(-2 + vertex_pos.z * 32 + az * 6), .nrm = FACE_PY, .i = lighting, .u = float(TEXTURE_X(texture_index) + 7. * BASE3D_PIXEL_UV_SCALE), .v = float(TEXTURE_Y(texture_index) + 6. * BASE3D_PIXEL_UV_SCALE)});
+    list->put(ShortLitIndexed{.x = int16_t(+2 + vertex_pos.x * 32 + ax * 6), int16_t(vertex_pos.y * 32 + 4), int16_t(-2 + vertex_pos.z * 32 + az * 6), .l = lighting, .i = FACE_PY, .u = float(TEXTURE_X(texture_index) + 7. * TEXTURE_PIXEL_SIZE), .v = float(TEXTURE_Y(texture_index) + 8. * TEXTURE_PIXEL_SIZE)});
+    list->put(ShortLitIndexed{.x = int16_t(+2 + vertex_pos.x * 32 + ax * 6), int16_t(vertex_pos.y * 32 + 4), int16_t(+2 + vertex_pos.z * 32 + az * 6), .l = lighting, .i = FACE_PY, .u = float(TEXTURE_X(texture_index) + 9. * TEXTURE_PIXEL_SIZE), .v = float(TEXTURE_Y(texture_index) + 8. * TEXTURE_PIXEL_SIZE)});
+    list->put(ShortLitIndexed{.x = int16_t(-2 + vertex_pos.x * 32 + ax * 6), int16_t(vertex_pos.y * 32 + 4), int16_t(+2 + vertex_pos.z * 32 + az * 6), .l = lighting, .i = FACE_PY, .u = float(TEXTURE_X(texture_index) + 9. * TEXTURE_PIXEL_SIZE), .v = float(TEXTURE_Y(texture_index) + 6. * TEXTURE_PIXEL_SIZE)});
+    list->put(ShortLitIndexed{.x = int16_t(-2 + vertex_pos.x * 32 + ax * 6), int16_t(vertex_pos.y * 32 + 4), int16_t(-2 + vertex_pos.z * 32 + az * 6), .l = lighting, .i = FACE_PY, .u = float(TEXTURE_X(texture_index) + 7. * TEXTURE_PIXEL_SIZE), .v = float(TEXTURE_Y(texture_index) + 6. * TEXTURE_PIXEL_SIZE)});
 
     return 20;
 }
 
-int render_door(gertex::DisplayList<gertex::Vertex16> *list, BlockState *block, const Vec3i &pos)
+int render_door(gertex::DisplayList<ShortLitIndexed> *list, BlockState *block, const Vec3i &pos)
 {
     uint8_t lighting = block->light;
     Vec3i local_pos(pos.x & 0xF, pos.y & 0xF, pos.z & 0xF);
@@ -222,19 +223,19 @@ int render_door(gertex::DisplayList<gertex::Vertex16> *list, BlockState *block, 
     // Bottom face (we'll not render the bottom face of the top half)
     if (!top_half)
     {
-        list->put(gertex::Vertex16{.x = int16_t((vertex_pos.x + door_bounds.min.x) * 16), int16_t((vertex_pos.y + door_bounds.min.y) * 16), int16_t((vertex_pos.z + door_bounds.min.z) * 16), .nrm = FACE_NY, .i = lighting, .u = float(TEXTURE_X(texture_index) + (door_bounds.min.x * BASE3D_BLOCK_UV_SCALE)), .v = float(TEXTURE_Y(texture_index) + (door_bounds.min.z * BASE3D_BLOCK_UV_SCALE))});
-        list->put(gertex::Vertex16{.x = int16_t((vertex_pos.x + door_bounds.min.x) * 16), int16_t((vertex_pos.y + door_bounds.min.y) * 16), int16_t((vertex_pos.z + door_bounds.max.z) * 16), .nrm = FACE_NY, .i = lighting, .u = float(TEXTURE_X(texture_index) + (door_bounds.min.x * BASE3D_BLOCK_UV_SCALE)), .v = float(TEXTURE_Y(texture_index) + (door_bounds.max.z * BASE3D_BLOCK_UV_SCALE))});
-        list->put(gertex::Vertex16{.x = int16_t((vertex_pos.x + door_bounds.max.x) * 16), int16_t((vertex_pos.y + door_bounds.min.y) * 16), int16_t((vertex_pos.z + door_bounds.max.z) * 16), .nrm = FACE_NY, .i = lighting, .u = float(TEXTURE_X(texture_index) + (door_bounds.max.x * BASE3D_BLOCK_UV_SCALE)), .v = float(TEXTURE_Y(texture_index) + (door_bounds.max.z * BASE3D_BLOCK_UV_SCALE))});
-        list->put(gertex::Vertex16{.x = int16_t((vertex_pos.x + door_bounds.max.x) * 16), int16_t((vertex_pos.y + door_bounds.min.y) * 16), int16_t((vertex_pos.z + door_bounds.min.z) * 16), .nrm = FACE_NY, .i = lighting, .u = float(TEXTURE_X(texture_index) + (door_bounds.max.x * BASE3D_BLOCK_UV_SCALE)), .v = float(TEXTURE_Y(texture_index) + (door_bounds.min.z * BASE3D_BLOCK_UV_SCALE))});
+        list->put(ShortLitIndexed{.x = int16_t((vertex_pos.x + door_bounds.min.x) * 16), int16_t((vertex_pos.y + door_bounds.min.y) * 16), int16_t((vertex_pos.z + door_bounds.min.z) * 16),  .l = lighting, .i = FACE_NY, .u = float(TEXTURE_X(texture_index) + (door_bounds.min.x * TEXTURE_BLOCK_SIZE)), .v = float(TEXTURE_Y(texture_index) + (door_bounds.min.z * TEXTURE_BLOCK_SIZE))});
+        list->put(ShortLitIndexed{.x = int16_t((vertex_pos.x + door_bounds.min.x) * 16), int16_t((vertex_pos.y + door_bounds.min.y) * 16), int16_t((vertex_pos.z + door_bounds.max.z) * 16),  .l = lighting, .i = FACE_NY, .u = float(TEXTURE_X(texture_index) + (door_bounds.min.x * TEXTURE_BLOCK_SIZE)), .v = float(TEXTURE_Y(texture_index) + (door_bounds.max.z * TEXTURE_BLOCK_SIZE))});
+        list->put(ShortLitIndexed{.x = int16_t((vertex_pos.x + door_bounds.max.x) * 16), int16_t((vertex_pos.y + door_bounds.min.y) * 16), int16_t((vertex_pos.z + door_bounds.max.z) * 16),  .l = lighting, .i = FACE_NY, .u = float(TEXTURE_X(texture_index) + (door_bounds.max.x * TEXTURE_BLOCK_SIZE)), .v = float(TEXTURE_Y(texture_index) + (door_bounds.max.z * TEXTURE_BLOCK_SIZE))});
+        list->put(ShortLitIndexed{.x = int16_t((vertex_pos.x + door_bounds.max.x) * 16), int16_t((vertex_pos.y + door_bounds.min.y) * 16), int16_t((vertex_pos.z + door_bounds.min.z) * 16),  .l = lighting, .i = FACE_NY, .u = float(TEXTURE_X(texture_index) + (door_bounds.max.x * TEXTURE_BLOCK_SIZE)), .v = float(TEXTURE_Y(texture_index) + (door_bounds.min.z * TEXTURE_BLOCK_SIZE))});
     }
 
     // Top face (we'll not render the top face of the bottom half)
     if (top_half)
     {
-        list->put(gertex::Vertex16{.x = int16_t((vertex_pos.x + door_bounds.min.x) * 16), int16_t((vertex_pos.y + door_bounds.max.y) * 16), int16_t((vertex_pos.z + door_bounds.min.z) * 16), .nrm = FACE_PY, .i = lighting, .u = float(TEXTURE_X(texture_index) + (door_bounds.min.x * BASE3D_BLOCK_UV_SCALE)), .v = float(TEXTURE_Y(texture_index) + (door_bounds.min.z * BASE3D_BLOCK_UV_SCALE))});
-        list->put(gertex::Vertex16{.x = int16_t((vertex_pos.x + door_bounds.min.x) * 16), int16_t((vertex_pos.y + door_bounds.max.y) * 16), int16_t((vertex_pos.z + door_bounds.max.z) * 16), .nrm = FACE_PY, .i = lighting, .u = float(TEXTURE_X(texture_index) + (door_bounds.min.x * BASE3D_BLOCK_UV_SCALE)), .v = float(TEXTURE_Y(texture_index) + (door_bounds.max.z * BASE3D_BLOCK_UV_SCALE))});
-        list->put(gertex::Vertex16{.x = int16_t((vertex_pos.x + door_bounds.max.x) * 16), int16_t((vertex_pos.y + door_bounds.max.y) * 16), int16_t((vertex_pos.z + door_bounds.max.z) * 16), .nrm = FACE_PY, .i = lighting, .u = float(TEXTURE_X(texture_index) + (door_bounds.max.x * BASE3D_BLOCK_UV_SCALE)), .v = float(TEXTURE_Y(texture_index) + (door_bounds.max.z * BASE3D_BLOCK_UV_SCALE))});
-        list->put(gertex::Vertex16{.x = int16_t((vertex_pos.x + door_bounds.max.x) * 16), int16_t((vertex_pos.y + door_bounds.max.y) * 16), int16_t((vertex_pos.z + door_bounds.min.z) * 16), .nrm = FACE_PY, .i = lighting, .u = float(TEXTURE_X(texture_index) + (door_bounds.max.x * BASE3D_BLOCK_UV_SCALE)), .v = float(TEXTURE_Y(texture_index) + (door_bounds.min.z * BASE3D_BLOCK_UV_SCALE))});
+        list->put(ShortLitIndexed{.x = int16_t((vertex_pos.x + door_bounds.min.x) * 16), int16_t((vertex_pos.y + door_bounds.max.y) * 16), int16_t((vertex_pos.z + door_bounds.min.z) * 16), .l = lighting, .i = FACE_PY, .u = float(TEXTURE_X(texture_index) + (door_bounds.min.x * TEXTURE_BLOCK_SIZE)), .v = float(TEXTURE_Y(texture_index) + (door_bounds.min.z * TEXTURE_BLOCK_SIZE))});
+        list->put(ShortLitIndexed{.x = int16_t((vertex_pos.x + door_bounds.min.x) * 16), int16_t((vertex_pos.y + door_bounds.max.y) * 16), int16_t((vertex_pos.z + door_bounds.max.z) * 16), .l = lighting, .i = FACE_PY, .u = float(TEXTURE_X(texture_index) + (door_bounds.min.x * TEXTURE_BLOCK_SIZE)), .v = float(TEXTURE_Y(texture_index) + (door_bounds.max.z * TEXTURE_BLOCK_SIZE))});
+        list->put(ShortLitIndexed{.x = int16_t((vertex_pos.x + door_bounds.max.x) * 16), int16_t((vertex_pos.y + door_bounds.max.y) * 16), int16_t((vertex_pos.z + door_bounds.max.z) * 16), .l = lighting, .i = FACE_PY, .u = float(TEXTURE_X(texture_index) + (door_bounds.max.x * TEXTURE_BLOCK_SIZE)), .v = float(TEXTURE_Y(texture_index) + (door_bounds.max.z * TEXTURE_BLOCK_SIZE))});
+        list->put(ShortLitIndexed{.x = int16_t((vertex_pos.x + door_bounds.max.x) * 16), int16_t((vertex_pos.y + door_bounds.max.y) * 16), int16_t((vertex_pos.z + door_bounds.min.z) * 16), .l = lighting, .i = FACE_PY, .u = float(TEXTURE_X(texture_index) + (door_bounds.max.x * TEXTURE_BLOCK_SIZE)), .v = float(TEXTURE_Y(texture_index) + (door_bounds.min.z * TEXTURE_BLOCK_SIZE))});
     }
 
     bool flip_states[4] = {false, false, false, false};
@@ -250,70 +251,70 @@ int render_door(gertex::DisplayList<gertex::Vertex16> *list, BlockState *block, 
     // Negative X side
     if (flip_states[1])
     {
-        list->put(gertex::Vertex16{.x = int16_t(vertex_pos.x + door_bounds.min.x), int16_t(vertex_pos.y + door_bounds.max.y), int16_t(vertex_pos.z + door_bounds.min.z), .nrm = FACE_NX, .i = lighting, .u = float(TEXTURE_X(texture_index) + (door_bounds.min.z * BASE3D_BLOCK_UV_SCALE)), .v = float(TEXTURE_PY(texture_index) - (door_bounds.max.y * BASE3D_BLOCK_UV_SCALE))});
-        list->put(gertex::Vertex16{.x = int16_t(vertex_pos.x + door_bounds.min.x), int16_t(vertex_pos.y + door_bounds.max.y), int16_t(vertex_pos.z + door_bounds.max.z), .nrm = FACE_NX, .i = lighting, .u = float(TEXTURE_X(texture_index) + (door_bounds.max.z * BASE3D_BLOCK_UV_SCALE)), .v = float(TEXTURE_PY(texture_index) - (door_bounds.max.y * BASE3D_BLOCK_UV_SCALE))});
-        list->put(gertex::Vertex16{.x = int16_t(vertex_pos.x + door_bounds.min.x), int16_t(vertex_pos.y + door_bounds.min.y), int16_t(vertex_pos.z + door_bounds.max.z), .nrm = FACE_NX, .i = lighting, .u = float(TEXTURE_X(texture_index) + (door_bounds.max.z * BASE3D_BLOCK_UV_SCALE)), .v = float(TEXTURE_PY(texture_index) - (door_bounds.min.y * BASE3D_BLOCK_UV_SCALE))});
-        list->put(gertex::Vertex16{.x = int16_t(vertex_pos.x + door_bounds.min.x), int16_t(vertex_pos.y + door_bounds.min.y), int16_t(vertex_pos.z + door_bounds.min.z), .nrm = FACE_NX, .i = lighting, .u = float(TEXTURE_X(texture_index) + (door_bounds.min.z * BASE3D_BLOCK_UV_SCALE)), .v = float(TEXTURE_PY(texture_index) - (door_bounds.min.y * BASE3D_BLOCK_UV_SCALE))});
+        list->put(ShortLitIndexed{.x = int16_t(vertex_pos.x + door_bounds.min.x), int16_t(vertex_pos.y + door_bounds.max.y), int16_t(vertex_pos.z + door_bounds.min.z),  .l = lighting, .i = FACE_NX, .u = float(TEXTURE_X(texture_index) + (door_bounds.min.z * TEXTURE_BLOCK_SIZE)), .v = float(TEXTURE_PY(texture_index) - (door_bounds.max.y * TEXTURE_BLOCK_SIZE))});
+        list->put(ShortLitIndexed{.x = int16_t(vertex_pos.x + door_bounds.min.x), int16_t(vertex_pos.y + door_bounds.max.y), int16_t(vertex_pos.z + door_bounds.max.z),  .l = lighting, .i = FACE_NX, .u = float(TEXTURE_X(texture_index) + (door_bounds.max.z * TEXTURE_BLOCK_SIZE)), .v = float(TEXTURE_PY(texture_index) - (door_bounds.max.y * TEXTURE_BLOCK_SIZE))});
+        list->put(ShortLitIndexed{.x = int16_t(vertex_pos.x + door_bounds.min.x), int16_t(vertex_pos.y + door_bounds.min.y), int16_t(vertex_pos.z + door_bounds.max.z),  .l = lighting, .i = FACE_NX, .u = float(TEXTURE_X(texture_index) + (door_bounds.max.z * TEXTURE_BLOCK_SIZE)), .v = float(TEXTURE_PY(texture_index) - (door_bounds.min.y * TEXTURE_BLOCK_SIZE))});
+        list->put(ShortLitIndexed{.x = int16_t(vertex_pos.x + door_bounds.min.x), int16_t(vertex_pos.y + door_bounds.min.y), int16_t(vertex_pos.z + door_bounds.min.z),  .l = lighting, .i = FACE_NX, .u = float(TEXTURE_X(texture_index) + (door_bounds.min.z * TEXTURE_BLOCK_SIZE)), .v = float(TEXTURE_PY(texture_index) - (door_bounds.min.y * TEXTURE_BLOCK_SIZE))});
     }
     else
     {
-        list->put(gertex::Vertex16{.x = int16_t(vertex_pos.x + door_bounds.min.x), int16_t(vertex_pos.y + door_bounds.max.y), int16_t(vertex_pos.z + door_bounds.min.z), .nrm = FACE_NX, .i = lighting, .u = float(TEXTURE_PX(texture_index) - (door_bounds.min.z * BASE3D_BLOCK_UV_SCALE)), .v = float(TEXTURE_PY(texture_index) - (door_bounds.max.y * BASE3D_BLOCK_UV_SCALE))});
-        list->put(gertex::Vertex16{.x = int16_t(vertex_pos.x + door_bounds.min.x), int16_t(vertex_pos.y + door_bounds.max.y), int16_t(vertex_pos.z + door_bounds.max.z), .nrm = FACE_NX, .i = lighting, .u = float(TEXTURE_PX(texture_index) - (door_bounds.max.z * BASE3D_BLOCK_UV_SCALE)), .v = float(TEXTURE_PY(texture_index) - (door_bounds.max.y * BASE3D_BLOCK_UV_SCALE))});
-        list->put(gertex::Vertex16{.x = int16_t(vertex_pos.x + door_bounds.min.x), int16_t(vertex_pos.y + door_bounds.min.y), int16_t(vertex_pos.z + door_bounds.max.z), .nrm = FACE_NX, .i = lighting, .u = float(TEXTURE_PX(texture_index) - (door_bounds.max.z * BASE3D_BLOCK_UV_SCALE)), .v = float(TEXTURE_PY(texture_index) - (door_bounds.min.y * BASE3D_BLOCK_UV_SCALE))});
-        list->put(gertex::Vertex16{.x = int16_t(vertex_pos.x + door_bounds.min.x), int16_t(vertex_pos.y + door_bounds.min.y), int16_t(vertex_pos.z + door_bounds.min.z), .nrm = FACE_NX, .i = lighting, .u = float(TEXTURE_PX(texture_index) - (door_bounds.min.z * BASE3D_BLOCK_UV_SCALE)), .v = float(TEXTURE_PY(texture_index) - (door_bounds.min.y * BASE3D_BLOCK_UV_SCALE))});
+        list->put(ShortLitIndexed{.x = int16_t(vertex_pos.x + door_bounds.min.x), int16_t(vertex_pos.y + door_bounds.max.y), int16_t(vertex_pos.z + door_bounds.min.z),  .l = lighting, .i = FACE_NX, .u = float(TEXTURE_PX(texture_index) - (door_bounds.min.z * TEXTURE_BLOCK_SIZE)), .v = float(TEXTURE_PY(texture_index) - (door_bounds.max.y * TEXTURE_BLOCK_SIZE))});
+        list->put(ShortLitIndexed{.x = int16_t(vertex_pos.x + door_bounds.min.x), int16_t(vertex_pos.y + door_bounds.max.y), int16_t(vertex_pos.z + door_bounds.max.z),  .l = lighting, .i = FACE_NX, .u = float(TEXTURE_PX(texture_index) - (door_bounds.max.z * TEXTURE_BLOCK_SIZE)), .v = float(TEXTURE_PY(texture_index) - (door_bounds.max.y * TEXTURE_BLOCK_SIZE))});
+        list->put(ShortLitIndexed{.x = int16_t(vertex_pos.x + door_bounds.min.x), int16_t(vertex_pos.y + door_bounds.min.y), int16_t(vertex_pos.z + door_bounds.max.z),  .l = lighting, .i = FACE_NX, .u = float(TEXTURE_PX(texture_index) - (door_bounds.max.z * TEXTURE_BLOCK_SIZE)), .v = float(TEXTURE_PY(texture_index) - (door_bounds.min.y * TEXTURE_BLOCK_SIZE))});
+        list->put(ShortLitIndexed{.x = int16_t(vertex_pos.x + door_bounds.min.x), int16_t(vertex_pos.y + door_bounds.min.y), int16_t(vertex_pos.z + door_bounds.min.z),  .l = lighting, .i = FACE_NX, .u = float(TEXTURE_PX(texture_index) - (door_bounds.min.z * TEXTURE_BLOCK_SIZE)), .v = float(TEXTURE_PY(texture_index) - (door_bounds.min.y * TEXTURE_BLOCK_SIZE))});
     }
 
     // Positive X side
     if (flip_states[3])
     {
-        list->put(gertex::Vertex16{.x = int16_t(vertex_pos.x + door_bounds.max.x), int16_t(vertex_pos.y + door_bounds.min.y), int16_t(vertex_pos.z + door_bounds.min.z), .nrm = FACE_PX, .i = lighting, .u = float(TEXTURE_X(texture_index) + (door_bounds.min.z * BASE3D_BLOCK_UV_SCALE)), .v = float(TEXTURE_PY(texture_index) - (door_bounds.min.y * BASE3D_BLOCK_UV_SCALE))});
-        list->put(gertex::Vertex16{.x = int16_t(vertex_pos.x + door_bounds.max.x), int16_t(vertex_pos.y + door_bounds.min.y), int16_t(vertex_pos.z + door_bounds.max.z), .nrm = FACE_PX, .i = lighting, .u = float(TEXTURE_X(texture_index) + (door_bounds.max.z * BASE3D_BLOCK_UV_SCALE)), .v = float(TEXTURE_PY(texture_index) - (door_bounds.min.y * BASE3D_BLOCK_UV_SCALE))});
-        list->put(gertex::Vertex16{.x = int16_t(vertex_pos.x + door_bounds.max.x), int16_t(vertex_pos.y + door_bounds.max.y), int16_t(vertex_pos.z + door_bounds.max.z), .nrm = FACE_PX, .i = lighting, .u = float(TEXTURE_X(texture_index) + (door_bounds.max.z * BASE3D_BLOCK_UV_SCALE)), .v = float(TEXTURE_PY(texture_index) - (door_bounds.max.y * BASE3D_BLOCK_UV_SCALE))});
-        list->put(gertex::Vertex16{.x = int16_t(vertex_pos.x + door_bounds.max.x), int16_t(vertex_pos.y + door_bounds.max.y), int16_t(vertex_pos.z + door_bounds.min.z), .nrm = FACE_PX, .i = lighting, .u = float(TEXTURE_X(texture_index) + (door_bounds.min.z * BASE3D_BLOCK_UV_SCALE)), .v = float(TEXTURE_PY(texture_index) - (door_bounds.max.y * BASE3D_BLOCK_UV_SCALE))});
+        list->put(ShortLitIndexed{.x = int16_t(vertex_pos.x + door_bounds.max.x), int16_t(vertex_pos.y + door_bounds.min.y), int16_t(vertex_pos.z + door_bounds.min.z),  .l = lighting, .i = FACE_PX, .u = float(TEXTURE_X(texture_index) + (door_bounds.min.z * TEXTURE_BLOCK_SIZE)), .v = float(TEXTURE_PY(texture_index) - (door_bounds.min.y * TEXTURE_BLOCK_SIZE))});
+        list->put(ShortLitIndexed{.x = int16_t(vertex_pos.x + door_bounds.max.x), int16_t(vertex_pos.y + door_bounds.min.y), int16_t(vertex_pos.z + door_bounds.max.z),  .l = lighting, .i = FACE_PX, .u = float(TEXTURE_X(texture_index) + (door_bounds.max.z * TEXTURE_BLOCK_SIZE)), .v = float(TEXTURE_PY(texture_index) - (door_bounds.min.y * TEXTURE_BLOCK_SIZE))});
+        list->put(ShortLitIndexed{.x = int16_t(vertex_pos.x + door_bounds.max.x), int16_t(vertex_pos.y + door_bounds.max.y), int16_t(vertex_pos.z + door_bounds.max.z),  .l = lighting, .i = FACE_PX, .u = float(TEXTURE_X(texture_index) + (door_bounds.max.z * TEXTURE_BLOCK_SIZE)), .v = float(TEXTURE_PY(texture_index) - (door_bounds.max.y * TEXTURE_BLOCK_SIZE))});
+        list->put(ShortLitIndexed{.x = int16_t(vertex_pos.x + door_bounds.max.x), int16_t(vertex_pos.y + door_bounds.max.y), int16_t(vertex_pos.z + door_bounds.min.z),  .l = lighting, .i = FACE_PX, .u = float(TEXTURE_X(texture_index) + (door_bounds.min.z * TEXTURE_BLOCK_SIZE)), .v = float(TEXTURE_PY(texture_index) - (door_bounds.max.y * TEXTURE_BLOCK_SIZE))});
     }
     else
     {
-        list->put(gertex::Vertex16{.x = int16_t(vertex_pos.x + door_bounds.max.x), int16_t(vertex_pos.y + door_bounds.min.y), int16_t(vertex_pos.z + door_bounds.min.z), .nrm = FACE_PX, .i = lighting, .u = float(TEXTURE_PX(texture_index) - (door_bounds.min.z * BASE3D_BLOCK_UV_SCALE)), .v = float(TEXTURE_PY(texture_index) - (door_bounds.min.y * BASE3D_BLOCK_UV_SCALE))});
-        list->put(gertex::Vertex16{.x = int16_t(vertex_pos.x + door_bounds.max.x), int16_t(vertex_pos.y + door_bounds.min.y), int16_t(vertex_pos.z + door_bounds.max.z), .nrm = FACE_PX, .i = lighting, .u = float(TEXTURE_PX(texture_index) - (door_bounds.max.z * BASE3D_BLOCK_UV_SCALE)), .v = float(TEXTURE_PY(texture_index) - (door_bounds.min.y * BASE3D_BLOCK_UV_SCALE))});
-        list->put(gertex::Vertex16{.x = int16_t(vertex_pos.x + door_bounds.max.x), int16_t(vertex_pos.y + door_bounds.max.y), int16_t(vertex_pos.z + door_bounds.max.z), .nrm = FACE_PX, .i = lighting, .u = float(TEXTURE_PX(texture_index) - (door_bounds.max.z * BASE3D_BLOCK_UV_SCALE)), .v = float(TEXTURE_PY(texture_index) - (door_bounds.max.y * BASE3D_BLOCK_UV_SCALE))});
-        list->put(gertex::Vertex16{.x = int16_t(vertex_pos.x + door_bounds.max.x), int16_t(vertex_pos.y + door_bounds.max.y), int16_t(vertex_pos.z + door_bounds.min.z), .nrm = FACE_PX, .i = lighting, .u = float(TEXTURE_PX(texture_index) - (door_bounds.min.z * BASE3D_BLOCK_UV_SCALE)), .v = float(TEXTURE_PY(texture_index) - (door_bounds.max.y * BASE3D_BLOCK_UV_SCALE))});
+        list->put(ShortLitIndexed{.x = int16_t(vertex_pos.x + door_bounds.max.x), int16_t(vertex_pos.y + door_bounds.min.y), int16_t(vertex_pos.z + door_bounds.min.z),  .l = lighting, .i = FACE_PX, .u = float(TEXTURE_PX(texture_index) - (door_bounds.min.z * TEXTURE_BLOCK_SIZE)), .v = float(TEXTURE_PY(texture_index) - (door_bounds.min.y * TEXTURE_BLOCK_SIZE))});
+        list->put(ShortLitIndexed{.x = int16_t(vertex_pos.x + door_bounds.max.x), int16_t(vertex_pos.y + door_bounds.min.y), int16_t(vertex_pos.z + door_bounds.max.z),  .l = lighting, .i = FACE_PX, .u = float(TEXTURE_PX(texture_index) - (door_bounds.max.z * TEXTURE_BLOCK_SIZE)), .v = float(TEXTURE_PY(texture_index) - (door_bounds.min.y * TEXTURE_BLOCK_SIZE))});
+        list->put(ShortLitIndexed{.x = int16_t(vertex_pos.x + door_bounds.max.x), int16_t(vertex_pos.y + door_bounds.max.y), int16_t(vertex_pos.z + door_bounds.max.z),  .l = lighting, .i = FACE_PX, .u = float(TEXTURE_PX(texture_index) - (door_bounds.max.z * TEXTURE_BLOCK_SIZE)), .v = float(TEXTURE_PY(texture_index) - (door_bounds.max.y * TEXTURE_BLOCK_SIZE))});
+        list->put(ShortLitIndexed{.x = int16_t(vertex_pos.x + door_bounds.max.x), int16_t(vertex_pos.y + door_bounds.max.y), int16_t(vertex_pos.z + door_bounds.min.z),  .l = lighting, .i = FACE_PX, .u = float(TEXTURE_PX(texture_index) - (door_bounds.min.z * TEXTURE_BLOCK_SIZE)), .v = float(TEXTURE_PY(texture_index) - (door_bounds.max.y * TEXTURE_BLOCK_SIZE))});
     }
 
     // Negative Z side
     if (flip_states[2])
     {
-        list->put(gertex::Vertex16{.x = int16_t(vertex_pos.x + door_bounds.min.x), int16_t(vertex_pos.y + door_bounds.min.y), int16_t(vertex_pos.z + door_bounds.min.z), .nrm = FACE_NZ, .i = lighting, .u = float(TEXTURE_X(texture_index) + (door_bounds.min.x * BASE3D_BLOCK_UV_SCALE)), .v = float(TEXTURE_PY(texture_index) - (door_bounds.min.y * BASE3D_BLOCK_UV_SCALE))});
-        list->put(gertex::Vertex16{.x = int16_t(vertex_pos.x + door_bounds.max.x), int16_t(vertex_pos.y + door_bounds.min.y), int16_t(vertex_pos.z + door_bounds.min.z), .nrm = FACE_NZ, .i = lighting, .u = float(TEXTURE_X(texture_index) + (door_bounds.max.x * BASE3D_BLOCK_UV_SCALE)), .v = float(TEXTURE_PY(texture_index) - (door_bounds.min.y * BASE3D_BLOCK_UV_SCALE))});
-        list->put(gertex::Vertex16{.x = int16_t(vertex_pos.x + door_bounds.max.x), int16_t(vertex_pos.y + door_bounds.max.y), int16_t(vertex_pos.z + door_bounds.min.z), .nrm = FACE_NZ, .i = lighting, .u = float(TEXTURE_X(texture_index) + (door_bounds.max.x * BASE3D_BLOCK_UV_SCALE)), .v = float(TEXTURE_PY(texture_index) - (door_bounds.max.y * BASE3D_BLOCK_UV_SCALE))});
-        list->put(gertex::Vertex16{.x = int16_t(vertex_pos.x + door_bounds.min.x), int16_t(vertex_pos.y + door_bounds.max.y), int16_t(vertex_pos.z + door_bounds.min.z), .nrm = FACE_NZ, .i = lighting, .u = float(TEXTURE_X(texture_index) + (door_bounds.min.x * BASE3D_BLOCK_UV_SCALE)), .v = float(TEXTURE_PY(texture_index) - (door_bounds.max.y * BASE3D_BLOCK_UV_SCALE))});
+        list->put(ShortLitIndexed{.x = int16_t(vertex_pos.x + door_bounds.min.x), int16_t(vertex_pos.y + door_bounds.min.y), int16_t(vertex_pos.z + door_bounds.min.z),  .l = lighting, .i = FACE_NZ, .u = float(TEXTURE_X(texture_index) + (door_bounds.min.x * TEXTURE_BLOCK_SIZE)), .v = float(TEXTURE_PY(texture_index) - (door_bounds.min.y * TEXTURE_BLOCK_SIZE))});
+        list->put(ShortLitIndexed{.x = int16_t(vertex_pos.x + door_bounds.max.x), int16_t(vertex_pos.y + door_bounds.min.y), int16_t(vertex_pos.z + door_bounds.min.z),  .l = lighting, .i = FACE_NZ, .u = float(TEXTURE_X(texture_index) + (door_bounds.max.x * TEXTURE_BLOCK_SIZE)), .v = float(TEXTURE_PY(texture_index) - (door_bounds.min.y * TEXTURE_BLOCK_SIZE))});
+        list->put(ShortLitIndexed{.x = int16_t(vertex_pos.x + door_bounds.max.x), int16_t(vertex_pos.y + door_bounds.max.y), int16_t(vertex_pos.z + door_bounds.min.z),  .l = lighting, .i = FACE_NZ, .u = float(TEXTURE_X(texture_index) + (door_bounds.max.x * TEXTURE_BLOCK_SIZE)), .v = float(TEXTURE_PY(texture_index) - (door_bounds.max.y * TEXTURE_BLOCK_SIZE))});
+        list->put(ShortLitIndexed{.x = int16_t(vertex_pos.x + door_bounds.min.x), int16_t(vertex_pos.y + door_bounds.max.y), int16_t(vertex_pos.z + door_bounds.min.z),  .l = lighting, .i = FACE_NZ, .u = float(TEXTURE_X(texture_index) + (door_bounds.min.x * TEXTURE_BLOCK_SIZE)), .v = float(TEXTURE_PY(texture_index) - (door_bounds.max.y * TEXTURE_BLOCK_SIZE))});
     }
     else
     {
-        list->put(gertex::Vertex16{.x = int16_t(vertex_pos.x + door_bounds.min.x), int16_t(vertex_pos.y + door_bounds.min.y), int16_t(vertex_pos.z + door_bounds.min.z), .nrm = FACE_NZ, .i = lighting, .u = float(TEXTURE_PX(texture_index) - (door_bounds.min.x * BASE3D_BLOCK_UV_SCALE)), .v = float(TEXTURE_PY(texture_index) - (door_bounds.min.y * BASE3D_BLOCK_UV_SCALE))});
-        list->put(gertex::Vertex16{.x = int16_t(vertex_pos.x + door_bounds.max.x), int16_t(vertex_pos.y + door_bounds.min.y), int16_t(vertex_pos.z + door_bounds.min.z), .nrm = FACE_NZ, .i = lighting, .u = float(TEXTURE_PX(texture_index) - (door_bounds.max.x * BASE3D_BLOCK_UV_SCALE)), .v = float(TEXTURE_PY(texture_index) - (door_bounds.min.y * BASE3D_BLOCK_UV_SCALE))});
-        list->put(gertex::Vertex16{.x = int16_t(vertex_pos.x + door_bounds.max.x), int16_t(vertex_pos.y + door_bounds.max.y), int16_t(vertex_pos.z + door_bounds.min.z), .nrm = FACE_NZ, .i = lighting, .u = float(TEXTURE_PX(texture_index) - (door_bounds.max.x * BASE3D_BLOCK_UV_SCALE)), .v = float(TEXTURE_PY(texture_index) - (door_bounds.max.y * BASE3D_BLOCK_UV_SCALE))});
-        list->put(gertex::Vertex16{.x = int16_t(vertex_pos.x + door_bounds.min.x), int16_t(vertex_pos.y + door_bounds.max.y), int16_t(vertex_pos.z + door_bounds.min.z), .nrm = FACE_NZ, .i = lighting, .u = float(TEXTURE_PX(texture_index) - (door_bounds.min.x * BASE3D_BLOCK_UV_SCALE)), .v = float(TEXTURE_PY(texture_index) - (door_bounds.max.y * BASE3D_BLOCK_UV_SCALE))});
+        list->put(ShortLitIndexed{.x = int16_t(vertex_pos.x + door_bounds.min.x), int16_t(vertex_pos.y + door_bounds.min.y), int16_t(vertex_pos.z + door_bounds.min.z),  .l = lighting, .i = FACE_NZ, .u = float(TEXTURE_PX(texture_index) - (door_bounds.min.x * TEXTURE_BLOCK_SIZE)), .v = float(TEXTURE_PY(texture_index) - (door_bounds.min.y * TEXTURE_BLOCK_SIZE))});
+        list->put(ShortLitIndexed{.x = int16_t(vertex_pos.x + door_bounds.max.x), int16_t(vertex_pos.y + door_bounds.min.y), int16_t(vertex_pos.z + door_bounds.min.z),  .l = lighting, .i = FACE_NZ, .u = float(TEXTURE_PX(texture_index) - (door_bounds.max.x * TEXTURE_BLOCK_SIZE)), .v = float(TEXTURE_PY(texture_index) - (door_bounds.min.y * TEXTURE_BLOCK_SIZE))});
+        list->put(ShortLitIndexed{.x = int16_t(vertex_pos.x + door_bounds.max.x), int16_t(vertex_pos.y + door_bounds.max.y), int16_t(vertex_pos.z + door_bounds.min.z),  .l = lighting, .i = FACE_NZ, .u = float(TEXTURE_PX(texture_index) - (door_bounds.max.x * TEXTURE_BLOCK_SIZE)), .v = float(TEXTURE_PY(texture_index) - (door_bounds.max.y * TEXTURE_BLOCK_SIZE))});
+        list->put(ShortLitIndexed{.x = int16_t(vertex_pos.x + door_bounds.min.x), int16_t(vertex_pos.y + door_bounds.max.y), int16_t(vertex_pos.z + door_bounds.min.z),  .l = lighting, .i = FACE_NZ, .u = float(TEXTURE_PX(texture_index) - (door_bounds.min.x * TEXTURE_BLOCK_SIZE)), .v = float(TEXTURE_PY(texture_index) - (door_bounds.max.y * TEXTURE_BLOCK_SIZE))});
     }
 
     // Positive Z side
     if (flip_states[0])
     {
-        list->put(gertex::Vertex16{.x = int16_t(vertex_pos.x + door_bounds.min.x), int16_t(vertex_pos.y + door_bounds.max.y), int16_t(vertex_pos.z + door_bounds.max.z), .nrm = FACE_PZ, .i = lighting, .u = float(TEXTURE_X(texture_index) + (door_bounds.min.x * BASE3D_BLOCK_UV_SCALE)), .v = float(TEXTURE_PY(texture_index) - (door_bounds.max.y * BASE3D_BLOCK_UV_SCALE))});
-        list->put(gertex::Vertex16{.x = int16_t(vertex_pos.x + door_bounds.max.x), int16_t(vertex_pos.y + door_bounds.max.y), int16_t(vertex_pos.z + door_bounds.max.z), .nrm = FACE_PZ, .i = lighting, .u = float(TEXTURE_X(texture_index) + (door_bounds.max.x * BASE3D_BLOCK_UV_SCALE)), .v = float(TEXTURE_PY(texture_index) - (door_bounds.max.y * BASE3D_BLOCK_UV_SCALE))});
-        list->put(gertex::Vertex16{.x = int16_t(vertex_pos.x + door_bounds.max.x), int16_t(vertex_pos.y + door_bounds.min.y), int16_t(vertex_pos.z + door_bounds.max.z), .nrm = FACE_PZ, .i = lighting, .u = float(TEXTURE_X(texture_index) + (door_bounds.max.x * BASE3D_BLOCK_UV_SCALE)), .v = float(TEXTURE_PY(texture_index) - (door_bounds.min.y * BASE3D_BLOCK_UV_SCALE))});
-        list->put(gertex::Vertex16{.x = int16_t(vertex_pos.x + door_bounds.min.x), int16_t(vertex_pos.y + door_bounds.min.y), int16_t(vertex_pos.z + door_bounds.max.z), .nrm = FACE_PZ, .i = lighting, .u = float(TEXTURE_X(texture_index) + (door_bounds.min.x * BASE3D_BLOCK_UV_SCALE)), .v = float(TEXTURE_PY(texture_index) - (door_bounds.min.y * BASE3D_BLOCK_UV_SCALE))});
+        list->put(ShortLitIndexed{.x = int16_t(vertex_pos.x + door_bounds.min.x), int16_t(vertex_pos.y + door_bounds.max.y), int16_t(vertex_pos.z + door_bounds.max.z),  .l = lighting, .i = FACE_PZ, .u = float(TEXTURE_X(texture_index) + (door_bounds.min.x * TEXTURE_BLOCK_SIZE)), .v = float(TEXTURE_PY(texture_index) - (door_bounds.max.y * TEXTURE_BLOCK_SIZE))});
+        list->put(ShortLitIndexed{.x = int16_t(vertex_pos.x + door_bounds.max.x), int16_t(vertex_pos.y + door_bounds.max.y), int16_t(vertex_pos.z + door_bounds.max.z),  .l = lighting, .i = FACE_PZ, .u = float(TEXTURE_X(texture_index) + (door_bounds.max.x * TEXTURE_BLOCK_SIZE)), .v = float(TEXTURE_PY(texture_index) - (door_bounds.max.y * TEXTURE_BLOCK_SIZE))});
+        list->put(ShortLitIndexed{.x = int16_t(vertex_pos.x + door_bounds.max.x), int16_t(vertex_pos.y + door_bounds.min.y), int16_t(vertex_pos.z + door_bounds.max.z),  .l = lighting, .i = FACE_PZ, .u = float(TEXTURE_X(texture_index) + (door_bounds.max.x * TEXTURE_BLOCK_SIZE)), .v = float(TEXTURE_PY(texture_index) - (door_bounds.min.y * TEXTURE_BLOCK_SIZE))});
+        list->put(ShortLitIndexed{.x = int16_t(vertex_pos.x + door_bounds.min.x), int16_t(vertex_pos.y + door_bounds.min.y), int16_t(vertex_pos.z + door_bounds.max.z),  .l = lighting, .i = FACE_PZ, .u = float(TEXTURE_X(texture_index) + (door_bounds.min.x * TEXTURE_BLOCK_SIZE)), .v = float(TEXTURE_PY(texture_index) - (door_bounds.min.y * TEXTURE_BLOCK_SIZE))});
     }
     else
     {
-        list->put(gertex::Vertex16{.x = int16_t(vertex_pos.x + door_bounds.min.x), int16_t(vertex_pos.y + door_bounds.max.y), int16_t(vertex_pos.z + door_bounds.max.z), .nrm = FACE_PZ, .i = lighting, .u = float(TEXTURE_PX(texture_index) - (door_bounds.min.x * BASE3D_BLOCK_UV_SCALE)), .v = float(TEXTURE_PY(texture_index) - (door_bounds.max.y * BASE3D_BLOCK_UV_SCALE))});
-        list->put(gertex::Vertex16{.x = int16_t(vertex_pos.x + door_bounds.max.x), int16_t(vertex_pos.y + door_bounds.max.y), int16_t(vertex_pos.z + door_bounds.max.z), .nrm = FACE_PZ, .i = lighting, .u = float(TEXTURE_PX(texture_index) - (door_bounds.max.x * BASE3D_BLOCK_UV_SCALE)), .v = float(TEXTURE_PY(texture_index) - (door_bounds.max.y * BASE3D_BLOCK_UV_SCALE))});
-        list->put(gertex::Vertex16{.x = int16_t(vertex_pos.x + door_bounds.max.x), int16_t(vertex_pos.y + door_bounds.min.y), int16_t(vertex_pos.z + door_bounds.max.z), .nrm = FACE_PZ, .i = lighting, .u = float(TEXTURE_PX(texture_index) - (door_bounds.max.x * BASE3D_BLOCK_UV_SCALE)), .v = float(TEXTURE_PY(texture_index) - (door_bounds.min.y * BASE3D_BLOCK_UV_SCALE))});
-        list->put(gertex::Vertex16{.x = int16_t(vertex_pos.x + door_bounds.min.x), int16_t(vertex_pos.y + door_bounds.min.y), int16_t(vertex_pos.z + door_bounds.max.z), .nrm = FACE_PZ, .i = lighting, .u = float(TEXTURE_PX(texture_index) - (door_bounds.min.x * BASE3D_BLOCK_UV_SCALE)), .v = float(TEXTURE_PY(texture_index) - (door_bounds.min.y * BASE3D_BLOCK_UV_SCALE))});
+        list->put(ShortLitIndexed{.x = int16_t(vertex_pos.x + door_bounds.min.x), int16_t(vertex_pos.y + door_bounds.max.y), int16_t(vertex_pos.z + door_bounds.max.z),  .l = lighting, .i = FACE_PZ, .u = float(TEXTURE_PX(texture_index) - (door_bounds.min.x * TEXTURE_BLOCK_SIZE)), .v = float(TEXTURE_PY(texture_index) - (door_bounds.max.y * TEXTURE_BLOCK_SIZE))});
+        list->put(ShortLitIndexed{.x = int16_t(vertex_pos.x + door_bounds.max.x), int16_t(vertex_pos.y + door_bounds.max.y), int16_t(vertex_pos.z + door_bounds.max.z),  .l = lighting, .i = FACE_PZ, .u = float(TEXTURE_PX(texture_index) - (door_bounds.max.x * TEXTURE_BLOCK_SIZE)), .v = float(TEXTURE_PY(texture_index) - (door_bounds.max.y * TEXTURE_BLOCK_SIZE))});
+        list->put(ShortLitIndexed{.x = int16_t(vertex_pos.x + door_bounds.max.x), int16_t(vertex_pos.y + door_bounds.min.y), int16_t(vertex_pos.z + door_bounds.max.z),  .l = lighting, .i = FACE_PZ, .u = float(TEXTURE_PX(texture_index) - (door_bounds.max.x * TEXTURE_BLOCK_SIZE)), .v = float(TEXTURE_PY(texture_index) - (door_bounds.min.y * TEXTURE_BLOCK_SIZE))});
+        list->put(ShortLitIndexed{.x = int16_t(vertex_pos.x + door_bounds.min.x), int16_t(vertex_pos.y + door_bounds.min.y), int16_t(vertex_pos.z + door_bounds.max.z),  .l = lighting, .i = FACE_PZ, .u = float(TEXTURE_PX(texture_index) - (door_bounds.min.x * TEXTURE_BLOCK_SIZE)), .v = float(TEXTURE_PY(texture_index) - (door_bounds.min.y * TEXTURE_BLOCK_SIZE))});
     }
     return 20;
 }
 
-int render_cactus(gertex::DisplayList<gertex::Vertex16> *list, BlockState *block, const Vec3i &pos)
+int render_cactus(gertex::DisplayList<ShortLitIndexed> *list, BlockState *block, const Vec3i &pos)
 {
 
     uint8_t lighting = block->light;
@@ -337,49 +338,49 @@ int render_cactus(gertex::DisplayList<gertex::Vertex16> *list, BlockState *block
     int16_t y1 = y + 16;
 
     // Positive X side
-    list->put(gertex::Vertex16{.x = int16_t(x1 - 1), .y = y0, .z = z1, .nrm = FACE_PX, .i = lighting, .u = float(TEXTURE_NX(texture_index)), .v = float(TEXTURE_PY(texture_index))});
-    list->put(gertex::Vertex16{.x = int16_t(x1 - 1), .y = y1, .z = z1, .nrm = FACE_PX, .i = lighting, .u = float(TEXTURE_NX(texture_index)), .v = float(TEXTURE_NY(texture_index))});
-    list->put(gertex::Vertex16{.x = int16_t(x1 - 1), .y = y1, .z = z0, .nrm = FACE_PX, .i = lighting, .u = float(TEXTURE_PX(texture_index)), .v = float(TEXTURE_NY(texture_index))});
-    list->put(gertex::Vertex16{.x = int16_t(x1 - 1), .y = y0, .z = z0, .nrm = FACE_PX, .i = lighting, .u = float(TEXTURE_PX(texture_index)), .v = float(TEXTURE_PY(texture_index))});
+    list->put(ShortLitIndexed{.x = int16_t(x1 - 1), .y = y0, .z = z1,  .l = lighting, .i = FACE_PX, .u = float(TEXTURE_NX(texture_index)), .v = float(TEXTURE_PY(texture_index))});
+    list->put(ShortLitIndexed{.x = int16_t(x1 - 1), .y = y1, .z = z1,  .l = lighting, .i = FACE_PX, .u = float(TEXTURE_NX(texture_index)), .v = float(TEXTURE_NY(texture_index))});
+    list->put(ShortLitIndexed{.x = int16_t(x1 - 1), .y = y1, .z = z0,  .l = lighting, .i = FACE_PX, .u = float(TEXTURE_PX(texture_index)), .v = float(TEXTURE_NY(texture_index))});
+    list->put(ShortLitIndexed{.x = int16_t(x1 - 1), .y = y0, .z = z0,  .l = lighting, .i = FACE_PX, .u = float(TEXTURE_PX(texture_index)), .v = float(TEXTURE_PY(texture_index))});
 
     // Negative X side
-    list->put(gertex::Vertex16{.x = int16_t(x0 + 1), .y = y0, .z = z0, .nrm = FACE_NX, .i = lighting, .u = float(TEXTURE_NX(texture_index)), .v = float(TEXTURE_PY(texture_index))});
-    list->put(gertex::Vertex16{.x = int16_t(x0 + 1), .y = y1, .z = z0, .nrm = FACE_NX, .i = lighting, .u = float(TEXTURE_NX(texture_index)), .v = float(TEXTURE_NY(texture_index))});
-    list->put(gertex::Vertex16{.x = int16_t(x0 + 1), .y = y1, .z = z1, .nrm = FACE_NX, .i = lighting, .u = float(TEXTURE_PX(texture_index)), .v = float(TEXTURE_NY(texture_index))});
-    list->put(gertex::Vertex16{.x = int16_t(x0 + 1), .y = y0, .z = z1, .nrm = FACE_NX, .i = lighting, .u = float(TEXTURE_PX(texture_index)), .v = float(TEXTURE_PY(texture_index))});
+    list->put(ShortLitIndexed{.x = int16_t(x0 + 1), .y = y0, .z = z0,  .l = lighting, .i = FACE_NX, .u = float(TEXTURE_NX(texture_index)), .v = float(TEXTURE_PY(texture_index))});
+    list->put(ShortLitIndexed{.x = int16_t(x0 + 1), .y = y1, .z = z0,  .l = lighting, .i = FACE_NX, .u = float(TEXTURE_NX(texture_index)), .v = float(TEXTURE_NY(texture_index))});
+    list->put(ShortLitIndexed{.x = int16_t(x0 + 1), .y = y1, .z = z1,  .l = lighting, .i = FACE_NX, .u = float(TEXTURE_PX(texture_index)), .v = float(TEXTURE_NY(texture_index))});
+    list->put(ShortLitIndexed{.x = int16_t(x0 + 1), .y = y0, .z = z1,  .l = lighting, .i = FACE_NX, .u = float(TEXTURE_PX(texture_index)), .v = float(TEXTURE_PY(texture_index))});
 
     // Bottom face
     if (!render_world || block_list[block->id]->should_render_side(render_world, pos, FACE_NY))
     {
-        list->put(gertex::Vertex16{.x = x0, .y = y0, .z = z0, .nrm = FACE_NY, .i = lighting, .u = float(TEXTURE_NX(bottom_texture_index)), .v = float(TEXTURE_PY(bottom_texture_index))});
-        list->put(gertex::Vertex16{.x = x0, .y = y0, .z = z1, .nrm = FACE_NY, .i = lighting, .u = float(TEXTURE_NX(bottom_texture_index)), .v = float(TEXTURE_NY(bottom_texture_index))});
-        list->put(gertex::Vertex16{.x = x1, .y = y0, .z = z1, .nrm = FACE_NY, .i = lighting, .u = float(TEXTURE_PX(bottom_texture_index)), .v = float(TEXTURE_NY(bottom_texture_index))});
-        list->put(gertex::Vertex16{.x = x1, .y = y0, .z = z0, .nrm = FACE_NY, .i = lighting, .u = float(TEXTURE_PX(bottom_texture_index)), .v = float(TEXTURE_PY(bottom_texture_index))});
+        list->put(ShortLitIndexed{.x = x0, .y = y0, .z = z0,  .l = lighting, .i = FACE_NY, .u = float(TEXTURE_NX(bottom_texture_index)), .v = float(TEXTURE_PY(bottom_texture_index))});
+        list->put(ShortLitIndexed{.x = x0, .y = y0, .z = z1,  .l = lighting, .i = FACE_NY, .u = float(TEXTURE_NX(bottom_texture_index)), .v = float(TEXTURE_NY(bottom_texture_index))});
+        list->put(ShortLitIndexed{.x = x1, .y = y0, .z = z1,  .l = lighting, .i = FACE_NY, .u = float(TEXTURE_PX(bottom_texture_index)), .v = float(TEXTURE_NY(bottom_texture_index))});
+        list->put(ShortLitIndexed{.x = x1, .y = y0, .z = z0,  .l = lighting, .i = FACE_NY, .u = float(TEXTURE_PX(bottom_texture_index)), .v = float(TEXTURE_PY(bottom_texture_index))});
         vertexCount += 4;
     }
     if (!render_world || block_list[block->id]->should_render_side(render_world, pos, FACE_PY))
     {
         // Top face
-        list->put(gertex::Vertex16{.x = x1, .y = y1, .z = z0, .nrm = FACE_PY, .i = lighting, .u = float(TEXTURE_NX(top_texture_index)), .v = float(TEXTURE_PY(top_texture_index))});
-        list->put(gertex::Vertex16{.x = x1, .y = y1, .z = z1, .nrm = FACE_PY, .i = lighting, .u = float(TEXTURE_NX(top_texture_index)), .v = float(TEXTURE_NY(top_texture_index))});
-        list->put(gertex::Vertex16{.x = x0, .y = y1, .z = z1, .nrm = FACE_PY, .i = lighting, .u = float(TEXTURE_PX(top_texture_index)), .v = float(TEXTURE_NY(top_texture_index))});
-        list->put(gertex::Vertex16{.x = x0, .y = y1, .z = z0, .nrm = FACE_PY, .i = lighting, .u = float(TEXTURE_PX(top_texture_index)), .v = float(TEXTURE_PY(top_texture_index))});
+        list->put(ShortLitIndexed{.x = x1, .y = y1, .z = z0, .l = lighting, .i = FACE_PY, .u = float(TEXTURE_NX(top_texture_index)), .v = float(TEXTURE_PY(top_texture_index))});
+        list->put(ShortLitIndexed{.x = x1, .y = y1, .z = z1, .l = lighting, .i = FACE_PY, .u = float(TEXTURE_NX(top_texture_index)), .v = float(TEXTURE_NY(top_texture_index))});
+        list->put(ShortLitIndexed{.x = x0, .y = y1, .z = z1, .l = lighting, .i = FACE_PY, .u = float(TEXTURE_PX(top_texture_index)), .v = float(TEXTURE_NY(top_texture_index))});
+        list->put(ShortLitIndexed{.x = x0, .y = y1, .z = z0, .l = lighting, .i = FACE_PY, .u = float(TEXTURE_PX(top_texture_index)), .v = float(TEXTURE_PY(top_texture_index))});
         vertexCount += 4;
     }
     // Positive Z side
-    list->put(gertex::Vertex16{.x = x0, .y = y0, .z = int16_t(z1 - 1), .nrm = FACE_PZ, .i = lighting, .u = float(TEXTURE_NX(texture_index)), .v = float(TEXTURE_PY(texture_index))});
-    list->put(gertex::Vertex16{.x = x0, .y = y1, .z = int16_t(z1 - 1), .nrm = FACE_PZ, .i = lighting, .u = float(TEXTURE_NX(texture_index)), .v = float(TEXTURE_NY(texture_index))});
-    list->put(gertex::Vertex16{.x = x1, .y = y1, .z = int16_t(z1 - 1), .nrm = FACE_PZ, .i = lighting, .u = float(TEXTURE_PX(texture_index)), .v = float(TEXTURE_NY(texture_index))});
-    list->put(gertex::Vertex16{.x = x1, .y = y0, .z = int16_t(z1 - 1), .nrm = FACE_PZ, .i = lighting, .u = float(TEXTURE_PX(texture_index)), .v = float(TEXTURE_PY(texture_index))});
+    list->put(ShortLitIndexed{.x = x0, .y = y0, .z = int16_t(z1 - 1),  .l = lighting, .i = FACE_PZ, .u = float(TEXTURE_NX(texture_index)), .v = float(TEXTURE_PY(texture_index))});
+    list->put(ShortLitIndexed{.x = x0, .y = y1, .z = int16_t(z1 - 1),  .l = lighting, .i = FACE_PZ, .u = float(TEXTURE_NX(texture_index)), .v = float(TEXTURE_NY(texture_index))});
+    list->put(ShortLitIndexed{.x = x1, .y = y1, .z = int16_t(z1 - 1),  .l = lighting, .i = FACE_PZ, .u = float(TEXTURE_PX(texture_index)), .v = float(TEXTURE_NY(texture_index))});
+    list->put(ShortLitIndexed{.x = x1, .y = y0, .z = int16_t(z1 - 1),  .l = lighting, .i = FACE_PZ, .u = float(TEXTURE_PX(texture_index)), .v = float(TEXTURE_PY(texture_index))});
 
     // Negative Z side
-    list->put(gertex::Vertex16{.x = x1, .y = y0, .z = int16_t(z0 + 1), .nrm = FACE_NZ, .i = lighting, .u = float(TEXTURE_NX(texture_index)), .v = float(TEXTURE_PY(texture_index))});
-    list->put(gertex::Vertex16{.x = x1, .y = y1, .z = int16_t(z0 + 1), .nrm = FACE_NZ, .i = lighting, .u = float(TEXTURE_NX(texture_index)), .v = float(TEXTURE_NY(texture_index))});
-    list->put(gertex::Vertex16{.x = x0, .y = y1, .z = int16_t(z0 + 1), .nrm = FACE_NZ, .i = lighting, .u = float(TEXTURE_PX(texture_index)), .v = float(TEXTURE_NY(texture_index))});
-    list->put(gertex::Vertex16{.x = x0, .y = y0, .z = int16_t(z0 + 1), .nrm = FACE_NZ, .i = lighting, .u = float(TEXTURE_PX(texture_index)), .v = float(TEXTURE_PY(texture_index))});
+    list->put(ShortLitIndexed{.x = x1, .y = y0, .z = int16_t(z0 + 1),  .l = lighting, .i = FACE_NZ, .u = float(TEXTURE_NX(texture_index)), .v = float(TEXTURE_PY(texture_index))});
+    list->put(ShortLitIndexed{.x = x1, .y = y1, .z = int16_t(z0 + 1),  .l = lighting, .i = FACE_NZ, .u = float(TEXTURE_NX(texture_index)), .v = float(TEXTURE_NY(texture_index))});
+    list->put(ShortLitIndexed{.x = x0, .y = y1, .z = int16_t(z0 + 1),  .l = lighting, .i = FACE_NZ, .u = float(TEXTURE_PX(texture_index)), .v = float(TEXTURE_NY(texture_index))});
+    list->put(ShortLitIndexed{.x = x0, .y = y0, .z = int16_t(z0 + 1),  .l = lighting, .i = FACE_NZ, .u = float(TEXTURE_PX(texture_index)), .v = float(TEXTURE_PY(texture_index))});
     return vertexCount;
 }
-int render_cross(gertex::DisplayList<gertex::Vertex16> *list, BlockState *block, const Vec3i &pos)
+int render_cross(gertex::DisplayList<ShortLitIndexed> *list, BlockState *block, const Vec3i &pos)
 {
     uint8_t lighting = block->light;
     Vec3i local_pos(pos.x & 0xF, pos.y & 0xF, pos.z & 0xF);
@@ -394,33 +395,33 @@ int render_cross(gertex::DisplayList<gertex::Vertex16> *list, BlockState *block,
     int16_t z1 = (local_pos.z << BASE3D_POS_FRAC_BITS) + 16;
 
     // NX, NZ -> PX, PZ
-    list->put(gertex::Vertex16{.x = x0, .y = y0, .z = z0, .nrm = FACE_NX, .i = lighting, .u = float(TEXTURE_NX(texture_index)), .v = float(TEXTURE_PY(texture_index))});
-    list->put(gertex::Vertex16{.x = x0, .y = y1, .z = z0, .nrm = FACE_NX, .i = lighting, .u = float(TEXTURE_NX(texture_index)), .v = float(TEXTURE_NY(texture_index))});
-    list->put(gertex::Vertex16{.x = x1, .y = y1, .z = z1, .nrm = FACE_NX, .i = lighting, .u = float(TEXTURE_PX(texture_index)), .v = float(TEXTURE_NY(texture_index))});
-    list->put(gertex::Vertex16{.x = x1, .y = y0, .z = z1, .nrm = FACE_NX, .i = lighting, .u = float(TEXTURE_PX(texture_index)), .v = float(TEXTURE_PY(texture_index))});
+    list->put(ShortLitIndexed{.x = x0, .y = y0, .z = z0,  .l = lighting, .i = FACE_NX, .u = float(TEXTURE_NX(texture_index)), .v = float(TEXTURE_PY(texture_index))});
+    list->put(ShortLitIndexed{.x = x0, .y = y1, .z = z0,  .l = lighting, .i = FACE_NX, .u = float(TEXTURE_NX(texture_index)), .v = float(TEXTURE_NY(texture_index))});
+    list->put(ShortLitIndexed{.x = x1, .y = y1, .z = z1,  .l = lighting, .i = FACE_NX, .u = float(TEXTURE_PX(texture_index)), .v = float(TEXTURE_NY(texture_index))});
+    list->put(ShortLitIndexed{.x = x1, .y = y0, .z = z1,  .l = lighting, .i = FACE_NX, .u = float(TEXTURE_PX(texture_index)), .v = float(TEXTURE_PY(texture_index))});
 
     // PX, NZ -> NX, PZ
-    list->put(gertex::Vertex16{.x = x1, .y = y0, .z = z0, .nrm = FACE_NX, .i = lighting, .u = float(TEXTURE_NX(texture_index)), .v = float(TEXTURE_PY(texture_index))});
-    list->put(gertex::Vertex16{.x = x1, .y = y1, .z = z0, .nrm = FACE_NX, .i = lighting, .u = float(TEXTURE_NX(texture_index)), .v = float(TEXTURE_NY(texture_index))});
-    list->put(gertex::Vertex16{.x = x0, .y = y1, .z = z1, .nrm = FACE_NX, .i = lighting, .u = float(TEXTURE_PX(texture_index)), .v = float(TEXTURE_NY(texture_index))});
-    list->put(gertex::Vertex16{.x = x0, .y = y0, .z = z1, .nrm = FACE_NX, .i = lighting, .u = float(TEXTURE_PX(texture_index)), .v = float(TEXTURE_PY(texture_index))});
+    list->put(ShortLitIndexed{.x = x1, .y = y0, .z = z0,  .l = lighting, .i = FACE_NX, .u = float(TEXTURE_NX(texture_index)), .v = float(TEXTURE_PY(texture_index))});
+    list->put(ShortLitIndexed{.x = x1, .y = y1, .z = z0,  .l = lighting, .i = FACE_NX, .u = float(TEXTURE_NX(texture_index)), .v = float(TEXTURE_NY(texture_index))});
+    list->put(ShortLitIndexed{.x = x0, .y = y1, .z = z1,  .l = lighting, .i = FACE_NX, .u = float(TEXTURE_PX(texture_index)), .v = float(TEXTURE_NY(texture_index))});
+    list->put(ShortLitIndexed{.x = x0, .y = y0, .z = z1,  .l = lighting, .i = FACE_NX, .u = float(TEXTURE_PX(texture_index)), .v = float(TEXTURE_PY(texture_index))});
 
     // NX, PZ -> PX, NZ
-    list->put(gertex::Vertex16{.x = x0, .y = y0, .z = z1, .nrm = FACE_PZ, .i = lighting, .u = float(TEXTURE_NX(texture_index)), .v = float(TEXTURE_PY(texture_index))});
-    list->put(gertex::Vertex16{.x = x0, .y = y1, .z = z1, .nrm = FACE_PZ, .i = lighting, .u = float(TEXTURE_NX(texture_index)), .v = float(TEXTURE_NY(texture_index))});
-    list->put(gertex::Vertex16{.x = x1, .y = y1, .z = z0, .nrm = FACE_PZ, .i = lighting, .u = float(TEXTURE_PX(texture_index)), .v = float(TEXTURE_NY(texture_index))});
-    list->put(gertex::Vertex16{.x = x1, .y = y0, .z = z0, .nrm = FACE_PZ, .i = lighting, .u = float(TEXTURE_PX(texture_index)), .v = float(TEXTURE_PY(texture_index))});
+    list->put(ShortLitIndexed{.x = x0, .y = y0, .z = z1,  .l = lighting, .i = FACE_PZ, .u = float(TEXTURE_NX(texture_index)), .v = float(TEXTURE_PY(texture_index))});
+    list->put(ShortLitIndexed{.x = x0, .y = y1, .z = z1,  .l = lighting, .i = FACE_PZ, .u = float(TEXTURE_NX(texture_index)), .v = float(TEXTURE_NY(texture_index))});
+    list->put(ShortLitIndexed{.x = x1, .y = y1, .z = z0,  .l = lighting, .i = FACE_PZ, .u = float(TEXTURE_PX(texture_index)), .v = float(TEXTURE_NY(texture_index))});
+    list->put(ShortLitIndexed{.x = x1, .y = y0, .z = z0,  .l = lighting, .i = FACE_PZ, .u = float(TEXTURE_PX(texture_index)), .v = float(TEXTURE_PY(texture_index))});
 
     // PX, PZ -> NX, NZ
-    list->put(gertex::Vertex16{.x = x1, .y = y0, .z = z1, .nrm = FACE_NZ, .i = lighting, .u = float(TEXTURE_NX(texture_index)), .v = float(TEXTURE_PY(texture_index))});
-    list->put(gertex::Vertex16{.x = x1, .y = y1, .z = z1, .nrm = FACE_NZ, .i = lighting, .u = float(TEXTURE_NX(texture_index)), .v = float(TEXTURE_NY(texture_index))});
-    list->put(gertex::Vertex16{.x = x0, .y = y1, .z = z0, .nrm = FACE_NZ, .i = lighting, .u = float(TEXTURE_PX(texture_index)), .v = float(TEXTURE_NY(texture_index))});
-    list->put(gertex::Vertex16{.x = x0, .y = y0, .z = z0, .nrm = FACE_NZ, .i = lighting, .u = float(TEXTURE_PX(texture_index)), .v = float(TEXTURE_PY(texture_index))});
+    list->put(ShortLitIndexed{.x = x1, .y = y0, .z = z1,  .l = lighting, .i = FACE_NZ, .u = float(TEXTURE_NX(texture_index)), .v = float(TEXTURE_PY(texture_index))});
+    list->put(ShortLitIndexed{.x = x1, .y = y1, .z = z1,  .l = lighting, .i = FACE_NZ, .u = float(TEXTURE_NX(texture_index)), .v = float(TEXTURE_NY(texture_index))});
+    list->put(ShortLitIndexed{.x = x0, .y = y1, .z = z0,  .l = lighting, .i = FACE_NZ, .u = float(TEXTURE_PX(texture_index)), .v = float(TEXTURE_NY(texture_index))});
+    list->put(ShortLitIndexed{.x = x0, .y = y0, .z = z0,  .l = lighting, .i = FACE_NZ, .u = float(TEXTURE_PX(texture_index)), .v = float(TEXTURE_PY(texture_index))});
 
     return 16;
 }
 
-int render_slab(gertex::DisplayList<gertex::Vertex16> *list, BlockState *block, const Vec3i &pos)
+int render_slab(gertex::DisplayList<ShortLitIndexed> *list, BlockState *block, const Vec3i &pos)
 {
     Vec3i local_pos(pos.x & 0xF, pos.y & 0xF, pos.z & 0xF);
     Vec3f vertex_pos(local_pos.x, local_pos.y, local_pos.z);
@@ -498,7 +499,7 @@ int render_slab(gertex::DisplayList<gertex::Vertex16> *list, BlockState *block, 
 }
 uint8_t *get_face_colors();
 
-int render_grass(gertex::DisplayList<gertex::Vertex16> *list, BlockState *block, const Vec3i &pos)
+int render_grass(gertex::DisplayList<ShortLitColored> *list, BlockState *block, const Vec3i &pos)
 {
     int vertexCount = 0;
     BlockBase *b = block_list[block->id];
@@ -536,10 +537,10 @@ int render_grass(gertex::DisplayList<gertex::Vertex16> *list, BlockState *block,
             }
             uint8_t ao[4] = {0, 0, 0, 0};
             uint8_t lighting[4] = {0, 0, 0, 0};
-            gertex::Vertex16 vertices[4];
+            ShortLitColored vertices[4];
             uint8_t index = 0;
             uint8_t texture_index = get_texture_index(render_world, pos, j, block);
-            get_face(pos, j, texture_index, block, 0, 16, vertices, lighting, ao);
+            get_face_colored(pos, j, texture_index, block, 0, 16, vertices, lighting, ao);
             if (texture_index >= 240 && texture_index < 250)
             {
                 // Force full brightness for breaking block override
@@ -555,7 +556,7 @@ int render_grass(gertex::DisplayList<gertex::Vertex16> *list, BlockState *block,
                 vertices[i].g = (fcolors[light_ind | 1] / 255.0f * g);
                 vertices[i].b = (fcolors[light_ind | 2] / 255.0f * b);
                 vertices[i].a = 255;
-                vertices[i].i = lighting[i];
+                vertices[i].l = lighting[i];
             }
             list->put(vertices[index]);
             index = (index + 1) & 3;
@@ -571,7 +572,7 @@ int render_grass(gertex::DisplayList<gertex::Vertex16> *list, BlockState *block,
     return vertexCount;
 }
 
-int render_wire(gertex::DisplayList<gertex::Vertex16> *list, BlockState *block, const Vec3i &pos)
+int render_wire(gertex::DisplayList<ShortLitColored> *list, BlockState *block, const Vec3i &pos)
 {
     const Vec3i offsets[4]{
         {-1, 0, 0},
@@ -590,9 +591,9 @@ int render_wire(gertex::DisplayList<gertex::Vertex16> *list, BlockState *block, 
     Vec3f vertex_pos(local_pos.x, local_pos.y, local_pos.z);
     uint32_t texture_index = block_list[block->id]->face_texture_index(0, 0);
 
-    int16_t x = (local_pos.x << BASE3D_POS_FRAC_BITS) - (BASE3D_POS_FRAC >> 1);
+    int16_t x = (local_pos.x << BASE3D_POS_FRAC_BITS) - 16;
     int16_t y = (local_pos.y << BASE3D_POS_FRAC_BITS) - 14;
-    int16_t z = (local_pos.z << BASE3D_POS_FRAC_BITS) - (BASE3D_POS_FRAC >> 1);
+    int16_t z = (local_pos.z << BASE3D_POS_FRAC_BITS) - 16;
 
     bool has_connection[4] = {
         false,
@@ -627,8 +628,8 @@ int render_wire(gertex::DisplayList<gertex::Vertex16> *list, BlockState *block, 
     float v0 = float(TEXTURE_NY(texture_index));
     float u1 = float(TEXTURE_PX(texture_index));
     float v1 = float(TEXTURE_PY(texture_index));
-    const int16_t no_connection_pos_margin = BASE3D_POS_FRAC * 5 / 16;
-    const float no_connection_uv_margin = BASE3D_PIXEL_UV_SCALE * 5;
+    const int16_t no_connection_pos_margin = 10;
+    const float no_connection_uv_margin = TEXTURE_PIXEL_SIZE * 5;
 
     // 0 = corner/dot, 1 = X line, 2 = Z line
     uint8_t state = 0;
@@ -672,81 +673,81 @@ int render_wire(gertex::DisplayList<gertex::Vertex16> *list, BlockState *block, 
                 v1 -= no_connection_uv_margin;
             }
         }
-        list->put(gertex::Vertex16{.x = x1, .y = y, .z = z0, .r = r, .g = g, .b = b, .a = 255, .i = lighting, .u = u1, .v = v0});
-        list->put(gertex::Vertex16{.x = x1, .y = y, .z = z1, .r = r, .g = g, .b = b, .a = 255, .i = lighting, .u = u1, .v = v1});
-        list->put(gertex::Vertex16{.x = x0, .y = y, .z = z1, .r = r, .g = g, .b = b, .a = 255, .i = lighting, .u = u0, .v = v1});
-        list->put(gertex::Vertex16{.x = x0, .y = y, .z = z0, .r = r, .g = g, .b = b, .a = 255, .i = lighting, .u = u0, .v = v0});
+        list->put(ShortLitColored{.x = x1, .y = y, .z = z0,.l = lighting, .r = r, .g = g, .b = b, .a = 255, .u = u1, .v = v0});
+        list->put(ShortLitColored{.x = x1, .y = y, .z = z1,.l = lighting, .r = r, .g = g, .b = b, .a = 255, .u = u1, .v = v1});
+        list->put(ShortLitColored{.x = x0, .y = y, .z = z1,.l = lighting, .r = r, .g = g, .b = b, .a = 255, .u = u0, .v = v1});
+        list->put(ShortLitColored{.x = x0, .y = y, .z = z0,.l = lighting, .r = r, .g = g, .b = b, .a = 255, .u = u0, .v = v0});
         vertex_count += 4;
     }
     else
     {
-        u0 += BASE3D_BLOCK_UV_SCALE;
-        u1 += BASE3D_BLOCK_UV_SCALE;
+        u0 += TEXTURE_BLOCK_SIZE;
+        u1 += TEXTURE_BLOCK_SIZE;
         if (state == 1)
         {
-            list->put(gertex::Vertex16{.x = x1, .y = y, .z = z0, .r = r, .g = g, .b = b, .a = 255, .i = lighting, .u = u0, .v = v1});
-            list->put(gertex::Vertex16{.x = x1, .y = y, .z = z1, .r = r, .g = g, .b = b, .a = 255, .i = lighting, .u = u0, .v = v0});
-            list->put(gertex::Vertex16{.x = x0, .y = y, .z = z1, .r = r, .g = g, .b = b, .a = 255, .i = lighting, .u = u1, .v = v0});
-            list->put(gertex::Vertex16{.x = x0, .y = y, .z = z0, .r = r, .g = g, .b = b, .a = 255, .i = lighting, .u = u1, .v = v1});
+            list->put(ShortLitColored{.x = x1, .y = y, .z = z0,.l = lighting, .r = r, .g = g, .b = b, .a = 255, .u = u0, .v = v1});
+            list->put(ShortLitColored{.x = x1, .y = y, .z = z1,.l = lighting, .r = r, .g = g, .b = b, .a = 255, .u = u0, .v = v0});
+            list->put(ShortLitColored{.x = x0, .y = y, .z = z1,.l = lighting, .r = r, .g = g, .b = b, .a = 255, .u = u1, .v = v0});
+            list->put(ShortLitColored{.x = x0, .y = y, .z = z0,.l = lighting, .r = r, .g = g, .b = b, .a = 255, .u = u1, .v = v1});
             vertex_count += 4;
         }
         else if (state == 2)
         {
-            list->put(gertex::Vertex16{.x = x1, .y = y, .z = z0, .r = r, .g = g, .b = b, .a = 255, .i = lighting, .u = u0, .v = v1});
-            list->put(gertex::Vertex16{.x = x1, .y = y, .z = z1, .r = r, .g = g, .b = b, .a = 255, .i = lighting, .u = u1, .v = v1});
-            list->put(gertex::Vertex16{.x = x0, .y = y, .z = z1, .r = r, .g = g, .b = b, .a = 255, .i = lighting, .u = u1, .v = v0});
-            list->put(gertex::Vertex16{.x = x0, .y = y, .z = z0, .r = r, .g = g, .b = b, .a = 255, .i = lighting, .u = u0, .v = v0});
+            list->put(ShortLitColored{.x = x1, .y = y, .z = z0,.l = lighting, .r = r, .g = g, .b = b, .a = 255, .u = u0, .v = v1});
+            list->put(ShortLitColored{.x = x1, .y = y, .z = z1,.l = lighting, .r = r, .g = g, .b = b, .a = 255, .u = u1, .v = v1});
+            list->put(ShortLitColored{.x = x0, .y = y, .z = z1,.l = lighting, .r = r, .g = g, .b = b, .a = 255, .u = u1, .v = v0});
+            list->put(ShortLitColored{.x = x0, .y = y, .z = z0,.l = lighting, .r = r, .g = g, .b = b, .a = 255, .u = u0, .v = v0});
             vertex_count += 4;
         }
-        u0 -= BASE3D_BLOCK_UV_SCALE;
-        u1 -= BASE3D_BLOCK_UV_SCALE;
+        u0 -= TEXTURE_BLOCK_SIZE;
+        u1 -= TEXTURE_BLOCK_SIZE;
     }
     if (!has_opaque_above)
     {
-        u0 += BASE3D_BLOCK_UV_SCALE;
-        u1 += BASE3D_BLOCK_UV_SCALE;
+        u0 += TEXTURE_BLOCK_SIZE;
+        u1 += TEXTURE_BLOCK_SIZE;
 
         // Wall -X
         if (has_diagonal_connection[0])
         {
-            list->put(gertex::Vertex16{.x = int16_t(x + 2), .y = int16_t(y + 32), .z = z0, .r = r, .g = g, .b = b, .a = 255, .i = lighting, .u = u1, .v = v1});
-            list->put(gertex::Vertex16{.x = int16_t(x + 2), .y = y, .z = z0, .r = r, .g = g, .b = b, .a = 255, .i = lighting, .u = u0, .v = v1});
-            list->put(gertex::Vertex16{.x = int16_t(x + 2), .y = y, .z = z1, .r = r, .g = g, .b = b, .a = 255, .i = lighting, .u = u0, .v = v0});
-            list->put(gertex::Vertex16{.x = int16_t(x + 2), .y = int16_t(y + 32), .z = z1, .r = r, .g = g, .b = b, .a = 255, .i = lighting, .u = u1, .v = v0});
+            list->put(ShortLitColored{.x = int16_t(x + 2), .y = int16_t(y + 32), .z = z0,.l = lighting, .r = r, .g = g, .b = b, .a = 255, .u = u1, .v = v1});
+            list->put(ShortLitColored{.x = int16_t(x + 2), .y = y, .z = z0,.l = lighting, .r = r, .g = g, .b = b, .a = 255, .u = u0, .v = v1});
+            list->put(ShortLitColored{.x = int16_t(x + 2), .y = y, .z = z1,.l = lighting, .r = r, .g = g, .b = b, .a = 255, .u = u0, .v = v0});
+            list->put(ShortLitColored{.x = int16_t(x + 2), .y = int16_t(y + 32), .z = z1,.l = lighting, .r = r, .g = g, .b = b, .a = 255, .u = u1, .v = v0});
             vertex_count += 4;
         }
         // Wall +X
         if (has_diagonal_connection[1])
         {
-            list->put(gertex::Vertex16{.x = int16_t(x + 30), .y = y, .z = z0, .r = r, .g = g, .b = b, .a = 255, .i = lighting, .u = u0, .v = v0});
-            list->put(gertex::Vertex16{.x = int16_t(x + 30), .y = int16_t(y + 32), .z = z0, .r = r, .g = g, .b = b, .a = 255, .i = lighting, .u = u1, .v = v0});
-            list->put(gertex::Vertex16{.x = int16_t(x + 30), .y = int16_t(y + 32), .z = z1, .r = r, .g = g, .b = b, .a = 255, .i = lighting, .u = u1, .v = v1});
-            list->put(gertex::Vertex16{.x = int16_t(x + 30), .y = y, .z = z1, .r = r, .g = g, .b = b, .a = 255, .i = lighting, .u = u0, .v = v1});
+            list->put(ShortLitColored{.x = int16_t(x + 30), .y = y, .z = z0,.l = lighting, .r = r, .g = g, .b = b, .a = 255, .u = u0, .v = v0});
+            list->put(ShortLitColored{.x = int16_t(x + 30), .y = int16_t(y + 32), .z = z0,.l = lighting, .r = r, .g = g, .b = b, .a = 255, .u = u1, .v = v0});
+            list->put(ShortLitColored{.x = int16_t(x + 30), .y = int16_t(y + 32), .z = z1,.l = lighting, .r = r, .g = g, .b = b, .a = 255, .u = u1, .v = v1});
+            list->put(ShortLitColored{.x = int16_t(x + 30), .y = y, .z = z1,.l = lighting, .r = r, .g = g, .b = b, .a = 255, .u = u0, .v = v1});
             vertex_count += 4;
         }
         // Wall -Z
         if (has_diagonal_connection[2])
         {
-            list->put(gertex::Vertex16{.x = x0, .y = y, .z = int16_t(z + 2), .r = r, .g = g, .b = b, .a = 255, .i = lighting, .u = u0, .v = v0});
-            list->put(gertex::Vertex16{.x = x0, .y = int16_t(y + 32), .z = int16_t(z + 2), .r = r, .g = g, .b = b, .a = 255, .i = lighting, .u = u1, .v = v0});
-            list->put(gertex::Vertex16{.x = x1, .y = int16_t(y + 32), .z = int16_t(z + 2), .r = r, .g = g, .b = b, .a = 255, .i = lighting, .u = u1, .v = v1});
-            list->put(gertex::Vertex16{.x = x1, .y = y, .z = int16_t(z + 2), .r = r, .g = g, .b = b, .a = 255, .i = lighting, .u = u0, .v = v1});
+            list->put(ShortLitColored{.x = x0, .y = y, .z = int16_t(z + 2),.l = lighting, .r = r, .g = g, .b = b, .a = 255, .u = u0, .v = v0});
+            list->put(ShortLitColored{.x = x0, .y = int16_t(y + 32), .z = int16_t(z + 2),.l = lighting, .r = r, .g = g, .b = b, .a = 255, .u = u1, .v = v0});
+            list->put(ShortLitColored{.x = x1, .y = int16_t(y + 32), .z = int16_t(z + 2),.l = lighting, .r = r, .g = g, .b = b, .a = 255, .u = u1, .v = v1});
+            list->put(ShortLitColored{.x = x1, .y = y, .z = int16_t(z + 2),.l = lighting, .r = r, .g = g, .b = b, .a = 255, .u = u0, .v = v1});
             vertex_count += 4;
         }
         // Wall +Z
         if (has_diagonal_connection[3])
         {
-            list->put(gertex::Vertex16{.x = x0, .y = int16_t(y + 32), .z = int16_t(z + 30), .r = r, .g = g, .b = b, .a = 255, .i = lighting, .u = u1, .v = v1});
-            list->put(gertex::Vertex16{.x = x0, .y = y, .z = int16_t(z + 30), .r = r, .g = g, .b = b, .a = 255, .i = lighting, .u = u0, .v = v1});
-            list->put(gertex::Vertex16{.x = x1, .y = y, .z = int16_t(z + 30), .r = r, .g = g, .b = b, .a = 255, .i = lighting, .u = u0, .v = v0});
-            list->put(gertex::Vertex16{.x = x1, .y = int16_t(y + 32), .z = int16_t(z + 30), .r = r, .g = g, .b = b, .a = 255, .i = lighting, .u = u1, .v = v0});
+            list->put(ShortLitColored{.x = x0, .y = int16_t(y + 32), .z = int16_t(z + 30),.l = lighting, .r = r, .g = g, .b = b, .a = 255, .u = u1, .v = v1});
+            list->put(ShortLitColored{.x = x0, .y = y, .z = int16_t(z + 30),.l = lighting, .r = r, .g = g, .b = b, .a = 255, .u = u0, .v = v1});
+            list->put(ShortLitColored{.x = x1, .y = y, .z = int16_t(z + 30),.l = lighting, .r = r, .g = g, .b = b, .a = 255, .u = u0, .v = v0});
+            list->put(ShortLitColored{.x = x1, .y = int16_t(y + 32), .z = int16_t(z + 30),.l = lighting, .r = r, .g = g, .b = b, .a = 255, .u = u1, .v = v0});
             vertex_count += 4;
         }
     }
     return vertex_count;
 }
 
-int render_repeater(gertex::DisplayList<gertex::Vertex16> *list, BlockState *block, const Vec3i &pos)
+int render_repeater(gertex::DisplayList<ShortLitIndexed> *list, BlockState *block, const Vec3i &pos)
 {
     Vec3i local_pos(pos.x & 0xF, pos.y & 0xF, pos.z & 0xF);
     Vec3f vertex_pos(local_pos.x, local_pos.y, local_pos.z);
@@ -797,14 +798,14 @@ int render_repeater(gertex::DisplayList<gertex::Vertex16> *list, BlockState *blo
         v[i] = corner_v[src];
     }
 
-    int16_t x = (local_pos.x << BASE3D_POS_FRAC_BITS) - (BASE3D_POS_FRAC >> 1);
+    int16_t x = (local_pos.x << BASE3D_POS_FRAC_BITS) - 16;
     int16_t y = (local_pos.y << BASE3D_POS_FRAC_BITS) - 16;
-    int16_t z = (local_pos.z << BASE3D_POS_FRAC_BITS) - (BASE3D_POS_FRAC >> 1);
+    int16_t z = (local_pos.z << BASE3D_POS_FRAC_BITS) - 16;
 
-    list->put(gertex::Vertex16{.x = x + 32, .y = y + 4, .z = z + 0, .nrm = FACE_PY, .i = lighting, .u = u[0], .v = v[0]});
-    list->put(gertex::Vertex16{.x = x + 32, .y = y + 4, .z = z + 32, .nrm = FACE_PY, .i = lighting, .u = u[1], .v = v[1]});
-    list->put(gertex::Vertex16{.x = x + 0, .y = y + 4, .z = z + 32, .nrm = FACE_PY, .i = lighting, .u = u[2], .v = v[2]});
-    list->put(gertex::Vertex16{.x = x + 0, .y = y + 4, .z = z + 0, .nrm = FACE_PY, .i = lighting, .u = u[3], .v = v[3]});
+    list->put(ShortLitIndexed{.x = x + 32, .y = y + 4, .z = z + 0, .l = lighting, .i = FACE_PY, .u = u[0], .v = v[0]});
+    list->put(ShortLitIndexed{.x = x + 32, .y = y + 4, .z = z + 32, .l = lighting, .i = FACE_PY, .u = u[1], .v = v[1]});
+    list->put(ShortLitIndexed{.x = x + 0, .y = y + 4, .z = z + 32, .l = lighting, .i = FACE_PY, .u = u[2], .v = v[2]});
+    list->put(ShortLitIndexed{.x = x + 0, .y = y + 4, .z = z + 0, .l = lighting, .i = FACE_PY, .u = u[3], .v = v[3]});
 
     float torch_load_off[4] = {-1 / 16., 1 / 16., 3 / 16., 5 / 16.};
     Vec3f torch_a{0, -3 / 16., 0};

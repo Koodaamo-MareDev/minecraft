@@ -112,10 +112,10 @@ void GuiWorldSelect::draw()
 
     uint32_t texture_index = properties(BlockID::dirt).m_texture_index;
 
-    float u1 = TEXTURE_NX(texture_index) * 256;
-    float v1 = TEXTURE_NY(texture_index) * 256;
-    float u2 = TEXTURE_PX(texture_index) * 256;
-    float v2 = TEXTURE_PY(texture_index) * 256;
+    float bg_u0 = TEXTURE_NX(texture_index) * 256;
+    float bg_v0 = TEXTURE_NY(texture_index) * 256;
+    float bg_u1 = TEXTURE_PX(texture_index) * 256;
+    float bg_v1 = TEXTURE_PY(texture_index) * 256;
 
     use_texture(terrain_texture);
 
@@ -124,7 +124,7 @@ void GuiWorldSelect::draw()
     {
         for (int j = 4; j < viewport.height - 64; j += 64)
         {
-            draw_colored_sprite(terrain_texture, Vec2i(i, j + 4), Vec2i(64, 64), u1, v1, u2, v2, GXColor{0x1F, 0x1F, 0x1F, 0xFF});
+            draw_colored_sprite(terrain_texture, Vec2i(i, j + 4), Vec2i(64, 64), bg_u0, bg_v0, bg_u1, bg_v1, GXColor{0x1F, 0x1F, 0x1F, 0xFF});
         }
     }
 
@@ -143,23 +143,40 @@ void GuiWorldSelect::draw()
         Gui::draw_text_with_shadow(rect_start_x + 8, (rect_y + 28), world_list[i].baked_details, GXColor{0x80, 0x80, 0x80, 0xFF});
     }
 
-    // Draw gradient at the top
+    int x0 = 0;
+    int y0 = 64;
+    int x1 = viewport.width;
+    int y1 = y0 + 8;
+    constexpr float uv_scale = 8 * TEXTURE_PIXEL_SIZE;
+    float u0 = 0 * uv_scale;
+    float v0 = 2 * uv_scale;
+    float u1 = 1 * uv_scale;
+    float v1 = 3 * uv_scale;
+
     use_texture(icons_texture);
-    GX_BeginGroup(GX_QUADS, 4);
-    GX_Vertex(Vertex(0.03125f * Vec3f(0, 64, 0), 0 * BASE3D_PIXEL_UV_SCALE, 16 * BASE3D_PIXEL_UV_SCALE, 0, 0, 0, 255));
-    GX_Vertex(Vertex(0.03125f * Vec3f(viewport.width, 64, 0), 8 * BASE3D_PIXEL_UV_SCALE, 16 * BASE3D_PIXEL_UV_SCALE, 0, 0, 0, 255));
-    GX_Vertex(Vertex(0.03125f * Vec3f(viewport.width, 72, 0), 8 * BASE3D_PIXEL_UV_SCALE, 24 * BASE3D_PIXEL_UV_SCALE, 0, 0, 0, 0));
-    GX_Vertex(Vertex(0.03125f * Vec3f(0, 72, 0), 0 * BASE3D_PIXEL_UV_SCALE, 24 * BASE3D_PIXEL_UV_SCALE, 0, 0, 0, 0));
-    GX_EndGroup();
+    gertex::set_color_format(0, GX_INDEX8);
+    gertex::set_color_format(1, GX_DIRECT);
+
+    gertex::DisplayList<ShortLitColored> displist;
+    displist.begin(GX_QUADS, 8);
+
+    // Draw gradient at the top
+    displist.put(ShortLitColored{.x = x0, .y = y0, .z = 0, .l = 255, .r = 0, .g = 0, .b = 0, .a = 0xFF, .u = u0, .v = v0});
+    displist.put(ShortLitColored{.x = x1, .y = y0, .z = 0, .l = 255, .r = 0, .g = 0, .b = 0, .a = 0xFF, .u = u1, .v = v0});
+    displist.put(ShortLitColored{.x = x1, .y = y1, .z = 0, .l = 255, .r = 0, .g = 0, .b = 0, .a = 0x00, .u = u1, .v = v1});
+    displist.put(ShortLitColored{.x = x0, .y = y1, .z = 0, .l = 255, .r = 0, .g = 0, .b = 0, .a = 0x00, .u = u0, .v = v1});
+
+    // Notice order here: y0 change is dependent on y1 change
+    y1 = viewport.height - 128;
+    y0 = y1 - 8;
 
     // Draw gradient at the bottom
-    GX_BeginGroup(GX_QUADS, 4);
-    GX_Vertex(Vertex(0.03125f * Vec3f(0, viewport.aspect_correction * (viewport.height - 128) - 8, 0), 0 * BASE3D_PIXEL_UV_SCALE, 16 * BASE3D_PIXEL_UV_SCALE, 0, 0, 0, 0));
-    GX_Vertex(Vertex(0.03125f * Vec3f(viewport.width, viewport.aspect_correction * (viewport.height - 128) - 8, 0), 8 * BASE3D_PIXEL_UV_SCALE, 16 * BASE3D_PIXEL_UV_SCALE, 0, 0, 0, 0));
-    GX_Vertex(Vertex(0.03125f * Vec3f(viewport.width, viewport.aspect_correction * (viewport.height - 128), 0), 8 * BASE3D_PIXEL_UV_SCALE, 24 * BASE3D_PIXEL_UV_SCALE, 0, 0, 0, 255));
-    GX_Vertex(Vertex(0.03125f * Vec3f(0, viewport.aspect_correction * (viewport.height - 128), 0), 0 * BASE3D_PIXEL_UV_SCALE, 24 * BASE3D_PIXEL_UV_SCALE, 0, 0, 0, 255));
-    GX_EndGroup();
+    displist.put(ShortLitColored{.x = x0, .y = y0, .z = 0, .l = 255, .r = 0, .g = 0, .b = 0, .a = 0x00, .u = u0, .v = v0});
+    displist.put(ShortLitColored{.x = x1, .y = y0, .z = 0, .l = 255, .r = 0, .g = 0, .b = 0, .a = 0x00, .u = u1, .v = v0});
+    displist.put(ShortLitColored{.x = x1, .y = y1, .z = 0, .l = 255, .r = 0, .g = 0, .b = 0, .a = 0xFF, .u = u1, .v = v1});
+    displist.put(ShortLitColored{.x = x0, .y = y1, .z = 0, .l = 255, .r = 0, .g = 0, .b = 0, .a = 0xFF, .u = u0, .v = v1});
 
+    displist.execute();
     // Draw the top and bottom edges
     use_texture(terrain_texture);
     for (int i = 0; i < viewport.width + 64; i += 64)
@@ -168,7 +185,7 @@ void GuiWorldSelect::draw()
         {
             if (j == 64)
                 j = viewport.height - 128;
-            draw_colored_sprite(terrain_texture, Vec2i(i, viewport.aspect_correction * j), Vec2i(64, 64), u1, v1, u2, v2, GXColor{0x3F, 0x3F, 0x3F, 0xFF});
+            draw_colored_sprite(terrain_texture, Vec2i(i, viewport.aspect_correction * j), Vec2i(64, 64), bg_u0, bg_v0, bg_u1, bg_v1, GXColor{0x3F, 0x3F, 0x3F, 0xFF});
         }
     }
 

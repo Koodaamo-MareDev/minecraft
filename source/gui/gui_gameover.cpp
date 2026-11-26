@@ -23,12 +23,25 @@ void GuiGameOver::draw()
     // Draw the background
 
     use_texture(icons_texture);
-    GX_BeginGroup(GX_QUADS, 4);
-    GX_Vertex(Vertex(0.03125f * Vec3f(0, 0, 0), 0 * BASE3D_PIXEL_UV_SCALE, 16 * BASE3D_PIXEL_UV_SCALE, 0x50, 0, 0, 0x60));
-    GX_Vertex(Vertex(0.03125f * Vec3f(view.width, 0, 0), 8 * BASE3D_PIXEL_UV_SCALE, 16 * BASE3D_PIXEL_UV_SCALE, 0x50, 0, 0, 0x60));
-    GX_Vertex(Vertex(0.03125f * Vec3f(view.width, view_height, 0), 8 * BASE3D_PIXEL_UV_SCALE, 24 * BASE3D_PIXEL_UV_SCALE, 0x80, 0x30, 0x30, 0xA0));
-    GX_Vertex(Vertex(0.03125f * Vec3f(0, view_height, 0), 0 * BASE3D_PIXEL_UV_SCALE, 24 * BASE3D_PIXEL_UV_SCALE, 0x80, 0x30, 0x30, 0xA0));
-    GX_EndGroup();
+
+    int x0 = 0;
+    int y0 = 0;
+    int x1 = view_height;
+    int y1 = view.width;
+
+    constexpr float uv_scale = 8 * TEXTURE_PIXEL_SIZE;
+    constexpr float u0 = 0 * uv_scale;
+    constexpr float v0 = 2 * uv_scale;
+    constexpr float u1 = 1 * uv_scale;
+    constexpr float v1 = 3 * uv_scale;
+
+    gertex::DisplayList<ShortLitColored> displist;
+    displist.begin(GX_QUADS, 4);
+    displist.put(ShortLitColored{.x = x0, .y = y0, .z = 0, .l = 255, .r = 0x50, .g = 0x00, .b = 0x00, .a = 0x60, .u = u0, .v = v0});
+    displist.put(ShortLitColored{.x = x1, .y = y0, .z = 0, .l = 255, .r = 0x50, .g = 0x00, .b = 0x00, .a = 0x60, .u = u1, .v = v0});
+    displist.put(ShortLitColored{.x = x1, .y = y1, .z = 0, .l = 255, .r = 0x80, .g = 0x30, .b = 0x30, .a = 0xA0, .u = u1, .v = v1});
+    displist.put(ShortLitColored{.x = x0, .y = y1, .z = 0, .l = 255, .r = 0x80, .g = 0x30, .b = 0x30, .a = 0xA0, .u = u0, .v = v1});
+    displist.execute();
 
     // Save current gui matrix
     gertex::push_matrix();

@@ -3,10 +3,11 @@
 #include <render/base3d.hpp>
 #include <render/render.hpp>
 #include <block/blocks.hpp>
+#include <registry/vertex_types.hpp>
 
 void ModelBox::prepare()
 {
-    Vertex faces[24];
+    FloatLitIndexed faces[24];
     Vec3f start = pivot - (Vec3f(inflate, inflate, inflate));
     Vec3f end = pivot + size + (Vec3f(inflate, inflate, inflate));
 
@@ -16,76 +17,57 @@ void ModelBox::prepare()
     // Define quads and uvs for each face of the cube
 
     // Negative X
-    faces[0] = Vertex(Vec3f(start.x, start.y, start.z), size.z, size.z);
-    faces[1] = Vertex(Vec3f(start.x, start.y, end.z), 0, size.z);
-    faces[2] = Vertex(Vec3f(start.x, end.y, end.z), 0, size.y + size.z);
-    faces[3] = Vertex(Vec3f(start.x, end.y, start.z), size.z, size.y + size.z);
+    faces[0] = FloatLitIndexed{.x = start.x, .y = start.y, .z = start.z, .u = size.z, .v = size.z};
+    faces[1] = FloatLitIndexed{.x = start.x, .y = start.y, .z = end.z, .u = 0, .v = size.z};
+    faces[2] = FloatLitIndexed{.x = start.x, .y = end.y, .z = end.z, .u = 0, .v = size.y + size.z};
+    faces[3] = FloatLitIndexed{.x = start.x, .y = end.y, .z = start.z, .u = size.z, .v = size.y + size.z};
 
     // Positive X
-    faces[4] = Vertex(Vec3f(end.x, start.y, start.z), size.z + size.x, size.z);
-    faces[5] = Vertex(Vec3f(end.x, end.y, start.z), size.z + size.x, size.y + size.z);
-    faces[6] = Vertex(Vec3f(end.x, end.y, end.z), size.z + size.x + size.z, size.y + size.z);
-    faces[7] = Vertex(Vec3f(end.x, start.y, end.z), size.z + size.x + size.z, size.z);
+    faces[4] = FloatLitIndexed{.x = end.x, .y = start.y, .z = start.z, .u = size.z + size.x, .v = size.z};
+    faces[5] = FloatLitIndexed{.x = end.x, .y = end.y, .z = start.z, .u = size.z + size.x, .v = size.y + size.z};
+    faces[6] = FloatLitIndexed{.x = end.x, .y = end.y, .z = end.z, .u = size.z + size.x + size.z, .v = size.y + size.z};
+    faces[7] = FloatLitIndexed{.x = end.x, .y = start.y, .z = end.z, .u = size.z + size.x + size.z, .v = size.z};
 
     // Positive Y
-    faces[8] = Vertex(Vec3f(start.x, end.y, end.z), size.z + size.x, size.z);
-    faces[9] = Vertex(Vec3f(end.x, end.y, end.z), size.z + size.x + size.x, size.z);
-    faces[10] = Vertex(Vec3f(end.x, end.y, start.z), size.z + size.x + size.x, 0);
-    faces[11] = Vertex(Vec3f(start.x, end.y, start.z), size.z + size.x, 0);
+    faces[8] = FloatLitIndexed{.x = start.x, .y = end.y, .z = end.z, .u = size.z + size.x, .v = size.z};
+    faces[9] = FloatLitIndexed{.x = end.x, .y = end.y, .z = end.z, .u = size.z + size.x + size.x, .v = size.z};
+    faces[10] = FloatLitIndexed{.x = end.x, .y = end.y, .z = start.z, .u = size.z + size.x + size.x, .v = 0};
+    faces[11] = FloatLitIndexed{.x = start.x, .y = end.y, .z = start.z, .u = size.z + size.x, .v = 0};
 
     // Negative Y
-    faces[12] = Vertex(Vec3f(end.x, start.y, start.z), size.z + size.x, 0);
-    faces[13] = Vertex(Vec3f(end.x, start.y, end.z), size.z + size.x, size.z);
-    faces[14] = Vertex(Vec3f(start.x, start.y, end.z), size.z, size.z);
-    faces[15] = Vertex(Vec3f(start.x, start.y, start.z), size.z, 0);
+    faces[12] = FloatLitIndexed{.x = end.x, .y = start.y, .z = start.z, .u = size.z + size.x, .v = 0};
+    faces[13] = FloatLitIndexed{.x = end.x, .y = start.y, .z = end.z, .u = size.z + size.x, .v = size.z};
+    faces[14] = FloatLitIndexed{.x = start.x, .y = start.y, .z = end.z, .u = size.z, .v = size.z};
+    faces[15] = FloatLitIndexed{.x = start.x, .y = start.y, .z = start.z, .u = size.z, .v = 0};
 
     // Negative Z
-    faces[16] = Vertex(Vec3f(start.x, start.y, start.z), size.z + size.x, size.z);
-    faces[17] = Vertex(Vec3f(start.x, end.y, start.z), size.z + size.x, size.z + size.y);
-    faces[18] = Vertex(Vec3f(end.x, end.y, start.z), size.z, size.z + size.y);
-    faces[19] = Vertex(Vec3f(end.x, start.y, start.z), size.z, size.z);
+    faces[16] = FloatLitIndexed{.x = start.x, .y = start.y, .z = start.z, .u = size.z + size.x, .v = size.z};
+    faces[17] = FloatLitIndexed{.x = start.x, .y = end.y, .z = start.z, .u = size.z + size.x, .v = size.z + size.y};
+    faces[18] = FloatLitIndexed{.x = end.x, .y = end.y, .z = start.z, .u = size.z, .v = size.z + size.y};
+    faces[19] = FloatLitIndexed{.x = end.x, .y = start.y, .z = start.z, .u = size.z, .v = size.z};
 
     // Positive Z
-    faces[20] = Vertex(Vec3f(start.x, start.y, end.z), size.z + size.x + size.z, size.z);
-    faces[21] = Vertex(Vec3f(end.x, start.y, end.z), size.z + size.x + size.z + size.x, size.z);
-    faces[22] = Vertex(Vec3f(end.x, end.y, end.z), size.z + size.x + size.z + size.x, size.z + size.y);
-    faces[23] = Vertex(Vec3f(start.x, end.y, end.z), size.z + size.x + size.z, size.z + size.y);
+    faces[20] = FloatLitIndexed{.x = start.x, .y = start.y, .z = end.z, .u = size.z + size.x + size.z, .v = size.z};
+    faces[21] = FloatLitIndexed{.x = end.x, .y = start.y, .z = end.z, .u = size.z + size.x + size.z + size.x, .v = size.z};
+    faces[22] = FloatLitIndexed{.x = end.x, .y = end.y, .z = end.z, .u = size.z + size.x + size.z + size.x, .v = size.z + size.y};
+    faces[23] = FloatLitIndexed{.x = start.x, .y = end.y, .z = end.z, .u = size.z + size.x + size.z, .v = size.z + size.y};
 
-    uint32_t buffer_size = 24 * VERTEX_ATTR_LENGTH_FLOATPOS + 3; // The GX_BeginGroup call will add 3 bytes
-    buffer_size = (buffer_size + 31) & ~31;                      // Align to 32 bytes
-    buffer_size += 32;                                           // Add padding for GX_EndDispList
+    gertex::DisplayList<FloatLitIndexed> displist;
+    displist.begin(GX_QUADS, 24);
 
-    // Create display list
-    display_list = new (std::align_val_t(32)) uint8_t[buffer_size];
-
-    if (!display_list)
-    {
-        display_list_size = 0;
-        return;
-    }
-
-    DCInvalidateRange(display_list, buffer_size);
-
-    GX_BeginDispList(display_list, buffer_size);
-
-    GX_BeginGroup(GX_QUADS, 24);
     for (int i = 0; i < 24; i++)
     {
-        faces[i].x_uv = (faces[i].x_uv + uv_off_x) * uv_scale_x;
-        faces[i].y_uv = (faces[i].y_uv + uv_off_y) * uv_scale_y;
-        faces[i].pos = faces[i].pos * (1 / 16.f);
-        GX_VertexLitF(faces[i], 255); // Default to full brightness
+        faces[i].u = (faces[i].u + uv_off_x) * uv_scale_x;
+        faces[i].v = (faces[i].v + uv_off_y) * uv_scale_y;
+        faces[i].x = faces[i].x * 0.0625f;
+        faces[i].y = faces[i].y * 0.0625f;
+        faces[i].z = faces[i].z * 0.0625f;
+        faces[i].l = 255;
+        faces[i].i = FACE_PY;
+        displist.put(faces[i]);
     }
-
-    GX_EndGroup();
-    display_list_size = GX_EndDispList();
-    if (!display_list_size)
-    {
-        delete[] display_list;
-        display_list = nullptr;
-        display_list_size = 0;
-        return;
-    }
+    display_list = displist.build();
+    display_list_size = displist.aligned_size();
 
     DCFlushRange(display_list, display_list_size);
 }
@@ -158,7 +140,7 @@ void Model::render(float partialTicks, bool transparency)
 
     Transform transform;
     transform.set_rotation(rot);
-    //transform.set_position((Vec3f(camera.transform.get_position()) * 2) - render_pos);
+    // transform.set_position((Vec3f(camera.transform.get_position()) * 2) - render_pos);
     transform.set_position(render_pos);
 
     gertex::use_matrix(camera.apply_transform(transform));

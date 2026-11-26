@@ -1,6 +1,8 @@
 #ifndef DISPLAYLIST_HPP
 #define DISPLAYLIST_HPP
 
+#include <algorithm>
+#include <vector>
 #include <stdexcept>
 #include <cstdint>
 #include <cstring>
@@ -10,217 +12,124 @@
 
 namespace gertex
 {
-    struct __attribute__((packed)) Vertex
+    template <typename T>
+    struct DisplayListObject
     {
-        unaligned<float> x, y, z;
-        union
-        {
-            uint8_t r;
-            uint8_t nrm;
-        };
-        uint8_t g, b, a, i;
-        unaligned<float> u, v;
-    };
-
-    struct __attribute__((packed)) Vertex16
-    {
-        unaligned<int16_t> x, y, z;
-        union
-        {
-            uint8_t r;
-            uint8_t nrm;
-        };
-        uint8_t g, b, a, i;
-        unaligned<float> u, v;
+        std::vector<T> vertices{};
+        uint8_t primitive = 0;
     };
 
     template <typename T>
-    struct DisplayList
+    class DisplayList
     {
-        uint8_t *ptr;
-        uint8_t *buffer;
-        uint32_t start_copy_len;
-        uint32_t attrib_size;
-        uint16_t max_vertices;
+    private:
+        std::vector<DisplayListObject<T>> objects;
+        size_t attribute_size;
 
-        DisplayList(uint16_t max_vertices, uint32_t attrib_size)
+    public:
+        DisplayList(size_t attribute_size = sizeof(T)) : attribute_size(attribute_size)
         {
-            this->max_vertices = max_vertices;
-            this->start_copy_len = attrib_size - 9;
-            this->attrib_size = attrib_size;
-            this->ptr = this->buffer = nullptr;
         }
 
-        virtual void begin(uint8_t primitive)
+        virtual void begin(uint8_t primitive, uint16_t expected_vertices)
         {
-            if (!buffer)
-                ptr = buffer = new (std::align_val_t(32)) uint8_t[(max_vertices * attrib_size + 32 + 31) & ~31]();
-            *ptr = primitive; // OR with VTXFMT0-7 if needed.
-            std::memcpy(&ptr[1], &max_vertices, 2);
-            ptr += 3;
+            if (!objects.empty() && objects.back().vertices.empty())
+            {
+                // Replace existing
+                objects.back().primitive = primitive;
+                objects.back().vertices.reserve(expected_vertices);
+            }
+            else
+            {
+                // Append a new one
+                objects.emplace_back(DisplayListObject<T>{.primitive = primitive});
+                objects.back().vertices.reserve(expected_vertices);
+            }
         }
 
         virtual void put(const T &t)
         {
-            if (size() + attrib_size > capacity())
-                throw std::overflow_error("DisplayList overflow");
-            std::memcpy(ptr, &t, start_copy_len);
-            std::memcpy(&ptr[start_copy_len], &t.i, 9);
-            ptr += attrib_size;
+            if (objects.empty())
+                throw std::overflow_error("No active display list.");
+
+            if (objects.back().vertices.size() >= 65535)
+                throw std::overflow_error("Display list overflow");
+
+            objects.back().vertices.push_back(t);
         }
 
-        // Resets the write pointer to the beginning of the underlying buffer
-        virtual void rewind()
+        virtual bool empty()
         {
-            ptr = buffer;
+            return objects.empty() || objects.front().vertices.empty();
         }
 
-        // Returns the current number of bytes written to this DisplayList
+        // Returns the minimum amount of memory required to build this display list
         virtual size_t size()
         {
-            return ptr - buffer;
+            size_t s = 0;
+            for (DisplayListObject<T> &object : objects)
+            {
+                if (object.vertices.empty())
+                    break;
+
+                s += (attribute_size * object.vertices.size()) + 3;
+            }
+            return s;
         }
 
         virtual size_t aligned_size()
         {
+            if (empty())
+                return 0;
+
             return (size() + 32 + 31) & ~31;
-        }
-
-        // Returns the total number of bytes that can be written to this DisplayList
-        virtual size_t capacity()
-        {
-            return max_vertices * attrib_size;
-        }
-
-        // Returns the size of the underlying buffer
-        virtual size_t buffer_capacity()
-        {
-            return (capacity() + 32 + 31) & ~31;
         }
 
         virtual uint8_t *build()
         {
             uint8_t *new_buffer = new (std::align_val_t(32)) uint8_t[aligned_size()]();
-            std::memcpy(new_buffer, buffer, size());
+            uint8_t *to = new_buffer;
+            for (const DisplayListObject<T> &object : objects)
+            {
+                if (object.vertices.empty())
+                    break;
+
+                uint8_t primitive = object.primitive;
+                uint16_t sz = object.vertices.size();
+                size_t copy_len = sz * sizeof(T);
+
+                std::memcpy(to, &primitive, 1);
+                std::memcpy(to + 1, &sz, 2);
+
+                std::memcpy(to + 3, &object.vertices[0], copy_len);
+                to += 3 + copy_len;
+            }
 
             return new_buffer;
         }
 
-        virtual ~DisplayList()
+        virtual void execute()
         {
-            if (buffer)
-                delete[] buffer;
-        }
-    };
-
-    template <typename T>
-    struct DisplayListDiscard : public DisplayList<T>
-    {
-        DisplayListDiscard(uint16_t max_vertices, uint32_t attrib_size) : DisplayList<T>(max_vertices, attrib_size) {}
-
-        virtual void begin(uint8_t primitive) override {};
-        virtual void put(const T &t) override {}
-        virtual uint8_t *build() override { return nullptr; };
-    };
-
-    template <typename T>
-    struct DisplayListPass : public DisplayList<T>
-    {
-        DisplayListPass(uint16_t max_vertices, uint32_t attrib_size) : DisplayList<T>(max_vertices, attrib_size) {}
-
-        virtual void begin(uint8_t primitive) override
-        {
-            GX_Begin(primitive, GX_VTXFMT0, this->max_vertices);
-        }
-        virtual void put(const T &t) override = 0;
-        virtual uint8_t *build() override { return nullptr; };
-    };
-
-    template <typename T, typename I>
-    struct DisplayListBuffered : public I
-    {
-        DisplayListBuffered(uint16_t max_vertices, uint32_t attrib_size) : I(max_vertices, attrib_size) {}
-
-        uint8_t *read_ptr;
-        uint16_t vertices;
-
-        virtual void begin(uint8_t primitive) override
-        {
-            DisplayList<T>::begin(primitive);
-            this->read_ptr = this->buffer + 3;
-            vertices = 0;
-        }
-
-        virtual void put(const T &t) override
-        {
-            DisplayList<T>::put(t);
-            vertices++;
-        }
-
-        virtual void flush()
-        {
-            if (!vertices)
-                return;
-            // Write begin command
-            GX_Begin(*this->buffer, GX_VTXFMT0, vertices);
-            T t;
-            while (this->read_ptr < this->ptr)
+            for (const DisplayListObject<T> &object : objects)
             {
-                std::memcpy(&t, this->read_ptr, this->start_copy_len);
-                std::memcpy(&t.i, &this->read_ptr[this->start_copy_len], 9);
-                this->read_ptr += this->attrib_size;
-                I::put(t);
+                if (object.vertices.empty())
+                    break;
+                uint8_t primitive = object.primitive;
+                uint16_t sz = object.vertices.size();
+                size_t copy_len = sz * sizeof(T);
+
+                GX_Begin(primitive, 0, sz);
+
+                const uint8_t *from = reinterpret_cast<const uint8_t *>(&object.vertices[0]);
+                for (size_t i = 0; i < copy_len; i++)
+                {
+                    wgPipe->U8 = *(from++);
+                }
             }
         }
+
+        virtual ~DisplayList() = default;
     };
-
-    struct DisplayListPassF : public DisplayListPass<Vertex>
-    {
-        DisplayListPassF(uint16_t max_vertices, uint32_t attrib_size) : DisplayListPass<Vertex>(max_vertices, attrib_size) {}
-
-        virtual void put(const Vertex &t) override
-        {
-            wgPipe->F32 = t.x;
-            wgPipe->F32 = t.y;
-            wgPipe->F32 = t.z;
-
-            int count = start_copy_len - 12;
-            const uint8_t *p = &t.r;
-            for (int i = 0; i < count; i++)
-                wgPipe->U8 = *p++;
-
-            wgPipe->U8 = t.i;
-            wgPipe->F32 = t.u;
-            wgPipe->F32 = t.v;
-        }
-    };
-
-    struct DisplayListPass16 : public DisplayListPass<Vertex16>
-    {
-        DisplayListPass16(uint16_t max_vertices, uint32_t attrib_size) : DisplayListPass<Vertex16>(max_vertices, attrib_size) {}
-
-        virtual void put(const Vertex16 &t) override
-        {
-            wgPipe->S16 = t.x;
-            wgPipe->S16 = t.y;
-            wgPipe->S16 = t.z;
-
-            int count = start_copy_len - 6;
-            const uint8_t *p = &t.r;
-            for (int i = 0; i < count; i++)
-                wgPipe->U8 = *p++;
-
-            wgPipe->U8 = t.i;
-            wgPipe->F32 = t.u;
-            wgPipe->F32 = t.v;
-        }
-    };
-
-    using DisplayListDiscard16 = DisplayListDiscard<Vertex16>;
-    using DisplayListDiscardF = DisplayListDiscard<Vertex>;
-    using DisplayListBuffered16 = DisplayListBuffered<Vertex16, DisplayListPass16>;
-    using DisplayListBufferedF = DisplayListBuffered<Vertex, DisplayListPassF>;
-
 } // namespace gertex
 
 #endif

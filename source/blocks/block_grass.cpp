@@ -6,7 +6,7 @@
 
 BlockGrass::BlockGrass(uint16_t id, uint8_t texture_index, Materials material) : BlockBase(id, texture_index, material)
 {
-    data.render_func = render_grass;
+    data.render_func_colored = render_grass;
 }
 
 uint8_t BlockGrass::texture_index(World *world, const Vec3i &pos, uint8_t face)

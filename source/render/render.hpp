@@ -3,16 +3,14 @@
 
 #include <math/vec3i.hpp>
 #include <math/vec3f.hpp>
-#include <stack>
 #include <cstdint>
-#include <algorithm>
-#include <cmath>
 #include <ogc/gx.h>
 #include <ogc/tpl.h>
 #include <ogcsys.h>
 
 #include <world/chunk.hpp>
 #include <registry/textures.hpp>
+#include <registry/vertex_types.hpp>
 #include <render/base3d.hpp>
 #include <render/texanim.hpp>
 #include <world/entity/particle.hpp>
@@ -49,11 +47,13 @@ void update_textures();
 
 void use_texture(GXTexObj &texture);
 
-void get_face(Vec3i pos, uint8_t face, uint32_t texture_index, BlockState *block, uint8_t min_y, uint8_t max_y, gertex::Vertex16 *out_vertices, uint8_t *out_lighting, uint8_t *out_ao);
+void get_face_colored(Vec3i pos, uint8_t face, uint32_t texture_index, BlockState *block, uint8_t min_y, uint8_t max_y, ShortLitColored *out_vertices, uint8_t *out_lighting, uint8_t *out_ao);
 
-int render_face(gertex::DisplayList<gertex::Vertex16> *list, Vec3i pos, uint8_t face, uint32_t texture_index, BlockState *block = nullptr, uint8_t min_y = 0, uint8_t max_y = 16);
+void get_face(Vec3i pos, uint8_t face, uint32_t texture_index, BlockState *block, uint8_t min_y, uint8_t max_y, ShortLitIndexed *out_vertices, uint8_t *out_lighting, uint8_t *out_ao);
 
-int render_back_face(gertex::DisplayList<gertex::Vertex16> *list, Vec3i pos, uint8_t face, uint32_t texture_index, BlockState *block = nullptr, uint8_t min_y = 0, uint8_t max_y = 16);
+int render_face(gertex::DisplayList<ShortLitIndexed> *list, Vec3i pos, uint8_t face, uint32_t texture_index, BlockState *block = nullptr, uint8_t min_y = 0, uint8_t max_y = 16);
+
+int render_back_face(gertex::DisplayList<ShortLitIndexed> *list, Vec3i pos, uint8_t face, uint32_t texture_index, BlockState *block = nullptr, uint8_t min_y = 0, uint8_t max_y = 16);
 
 void render_single_block_at(BlockState &selected_block, const Vec3i &pos, uint8_t frac_bits);
 
@@ -92,4 +92,6 @@ void draw_stars();
 float get_sky_multiplier();
 
 float get_star_brightness();
+
+uint8_t *get_face_colors();
 #endif

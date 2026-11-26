@@ -8,7 +8,7 @@
 BlockRedstoneWire::BlockRedstoneWire(uint16_t id, uint8_t texture_index) : BlockBase(id, texture_index, Materials::CIRCUITS)
 {
     data.sound_type = BlockSoundType::stone;
-    data.render_func = render_wire;
+    data.render_func_colored = render_wire;
 }
 
 void BlockRedstoneWire::get_raycasting_aabb(World *world, const Vec3i &pos, const AABB &other, std::vector<AABB> &aabb_list)

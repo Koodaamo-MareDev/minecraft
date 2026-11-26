@@ -7,12 +7,33 @@
 
 #include <block/blocks.hpp>
 #include <world/world.hpp>
-
-#include <new>
+#include <registry/vertex_types.hpp>
 
 mutex_t render_mutex = LWP_MUTEX_NULL;
 
 const GXColor sky_color = {0x88, 0xBB, 0xFF, 0xFF};
+
+uint8_t *get_face_colors()
+{
+    static uint8_t face_colors[6 * 4 * 4]; // 6 faces, 4 ambient occlusion values, 4 color components each
+    static bool init = false;
+    if (!init)
+    {
+        init = true;
+        float multipliers[] = {0.8f, 0.8f, 0.5f, 1.0f, 0.6f, 0.6f};
+        uint8_t *elem = face_colors;
+        for (int i = 0; i < 24; i++)
+        {
+            uint8_t face = (multipliers[i % 6] * (1.f - (0.21f * int(i / 6)))) * 255;
+            *elem++ = face;
+            *elem++ = face;
+            *elem++ = face;
+            *elem++ = 255;
+        }
+        GX_SetArray(GX_VA_CLR1, face_colors, 4 * sizeof(uint8_t));
+    }
+    return face_colors;
+}
 
 World *render_world = nullptr;
 
@@ -293,14 +314,14 @@ inline uint8_t get_face_light_index(Vec3i pos, uint8_t face, BlockState *default
     return other_block->light;
 }
 
-void get_face(Vec3i pos, uint8_t face, uint32_t texture_index, BlockState *block, uint8_t min_y, uint8_t max_y, gertex::Vertex16 *out_vertices, uint8_t *out_lighting, uint8_t *out_ao)
+void get_face_colored(Vec3i pos, uint8_t face, uint32_t texture_index, BlockState *block, uint8_t min_y, uint8_t max_y, ShortLitColored *out_vertices, uint8_t *out_lighting, uint8_t *out_ao)
 {
     Vec3i vertex_pos((pos.x & 0xF) << BASE3D_POS_FRAC_BITS, (pos.y & 0xF) << BASE3D_POS_FRAC_BITS, (pos.z & 0xF) << BASE3D_POS_FRAC_BITS);
     uint8_t light_val = get_face_light_index(pos, face, block);
     uint8_t ao[4] = {0, 0, 0, 0};
     uint8_t ao_no_op[4] = {0, 0, 0, 0};
     uint8_t lighting[4] = {light_val, light_val, light_val, light_val};
-    gertex::Vertex16 vertices[4];
+    ShortLitColored vertices[4];
     uint8_t index = 0;
 #define SMOOTH(ao_tgt)                                 \
     if (render_world && render_world->smooth_lighting) \
@@ -317,19 +338,19 @@ void get_face(Vec3i pos, uint8_t face, uint32_t texture_index, BlockState *block
 
         SMOOTH(ao_min_target);
         v_pos = vertex_pos + (min_y ? vertical_add(cube_vertices[face][index], min_y) : cube_vertices16[face][index]);
-        vertices[index] = {.x = int16_t(v_pos.x), .y = int16_t(v_pos.y), .z = int16_t(v_pos.z), .u = float(TEXTURE_NX(texture_index)), .v = float(TEXTURE_PY(texture_index) - min_y * BASE3D_PIXEL_UV_SCALE)};
+        vertices[index] = {.x = int16_t(v_pos.x), .y = int16_t(v_pos.y), .z = int16_t(v_pos.z), .u = float(TEXTURE_NX(texture_index)), .v = float(TEXTURE_PY(texture_index) - min_y * TEXTURE_PIXEL_SIZE)};
         index++;
         SMOOTH(ao_max_target);
         v_pos = vertex_pos + (max_y ? vertical_add(cube_vertices[face][index], max_y) : cube_vertices16[face][index]);
-        vertices[index] = {.x = int16_t(v_pos.x), .y = int16_t(v_pos.y), .z = int16_t(v_pos.z), .u = float(TEXTURE_NX(texture_index)), .v = float(TEXTURE_PY(texture_index) - max_y_orig * BASE3D_PIXEL_UV_SCALE)};
+        vertices[index] = {.x = int16_t(v_pos.x), .y = int16_t(v_pos.y), .z = int16_t(v_pos.z), .u = float(TEXTURE_NX(texture_index)), .v = float(TEXTURE_PY(texture_index) - max_y_orig * TEXTURE_PIXEL_SIZE)};
         index++;
         SMOOTH(ao_max_target);
         v_pos = vertex_pos + (max_y ? vertical_add(cube_vertices[face][index], max_y) : cube_vertices16[face][index]);
-        vertices[index] = {.x = int16_t(v_pos.x), .y = int16_t(v_pos.y), .z = int16_t(v_pos.z), .u = float(TEXTURE_PX(texture_index)), .v = float(TEXTURE_PY(texture_index) - max_y_orig * BASE3D_PIXEL_UV_SCALE)};
+        vertices[index] = {.x = int16_t(v_pos.x), .y = int16_t(v_pos.y), .z = int16_t(v_pos.z), .u = float(TEXTURE_PX(texture_index)), .v = float(TEXTURE_PY(texture_index) - max_y_orig * TEXTURE_PIXEL_SIZE)};
         index++;
         SMOOTH(ao_min_target);
         v_pos = vertex_pos + (min_y ? vertical_add(cube_vertices[face][index], min_y) : cube_vertices16[face][index]);
-        vertices[index] = {.x = int16_t(v_pos.x), .y = int16_t(v_pos.y), .z = int16_t(v_pos.z), .u = float(TEXTURE_PX(texture_index)), .v = float(TEXTURE_PY(texture_index) - min_y * BASE3D_PIXEL_UV_SCALE)};
+        vertices[index] = {.x = int16_t(v_pos.x), .y = int16_t(v_pos.y), .z = int16_t(v_pos.z), .u = float(TEXTURE_PX(texture_index)), .v = float(TEXTURE_PY(texture_index) - min_y * TEXTURE_PIXEL_SIZE)};
     }
     else
     {
@@ -402,11 +423,120 @@ void get_face(Vec3i pos, uint8_t face, uint32_t texture_index, BlockState *block
     }
 }
 
-int render_face(gertex::DisplayList<gertex::Vertex16> *list, Vec3i pos, uint8_t face, uint32_t texture_index, BlockState *block, uint8_t min_y, uint8_t max_y)
+void get_face(Vec3i pos, uint8_t face, uint32_t texture_index, BlockState *block, uint8_t min_y, uint8_t max_y, ShortLitIndexed *out_vertices, uint8_t *out_lighting, uint8_t *out_ao)
+{
+    Vec3i vertex_pos((pos.x & 0xF) << BASE3D_POS_FRAC_BITS, (pos.y & 0xF) << BASE3D_POS_FRAC_BITS, (pos.z & 0xF) << BASE3D_POS_FRAC_BITS);
+    uint8_t light_val = get_face_light_index(pos, face, block);
+    uint8_t ao[4] = {0, 0, 0, 0};
+    uint8_t ao_no_op[4] = {0, 0, 0, 0};
+    uint8_t lighting[4] = {light_val, light_val, light_val, light_val};
+    ShortLitIndexed vertices[4];
+    uint8_t index = 0;
+#define SMOOTH(ao_tgt)                                 \
+    if (render_world && render_world->smooth_lighting) \
+    smooth_light(pos, face, cube_vertex_offsets[face][index], block, lighting[index], ao_tgt[index])
+    if ((face & ~1) != FACE_NY)
+    {
+        // Side faces
+        uint8_t max_y_orig = max_y;
+        min_y = (min_y & 0xF) ? min_y : 0;
+        max_y = (max_y & 0xF) ? max_y : 0;
+        uint8_t *ao_min_target = min_y ? ao_no_op : ao;
+        uint8_t *ao_max_target = max_y ? ao_no_op : ao;
+        Vec3i v_pos;
+
+        SMOOTH(ao_min_target);
+        v_pos = vertex_pos + (min_y ? vertical_add(cube_vertices[face][index], min_y) : cube_vertices16[face][index]);
+        vertices[index] = {.x = int16_t(v_pos.x), .y = int16_t(v_pos.y), .z = int16_t(v_pos.z), .u = float(TEXTURE_NX(texture_index)), .v = float(TEXTURE_PY(texture_index) - min_y * TEXTURE_PIXEL_SIZE)};
+        index++;
+        SMOOTH(ao_max_target);
+        v_pos = vertex_pos + (max_y ? vertical_add(cube_vertices[face][index], max_y) : cube_vertices16[face][index]);
+        vertices[index] = {.x = int16_t(v_pos.x), .y = int16_t(v_pos.y), .z = int16_t(v_pos.z), .u = float(TEXTURE_NX(texture_index)), .v = float(TEXTURE_PY(texture_index) - max_y_orig * TEXTURE_PIXEL_SIZE)};
+        index++;
+        SMOOTH(ao_max_target);
+        v_pos = vertex_pos + (max_y ? vertical_add(cube_vertices[face][index], max_y) : cube_vertices16[face][index]);
+        vertices[index] = {.x = int16_t(v_pos.x), .y = int16_t(v_pos.y), .z = int16_t(v_pos.z), .u = float(TEXTURE_PX(texture_index)), .v = float(TEXTURE_PY(texture_index) - max_y_orig * TEXTURE_PIXEL_SIZE)};
+        index++;
+        SMOOTH(ao_min_target);
+        v_pos = vertex_pos + (min_y ? vertical_add(cube_vertices[face][index], min_y) : cube_vertices16[face][index]);
+        vertices[index] = {.x = int16_t(v_pos.x), .y = int16_t(v_pos.y), .z = int16_t(v_pos.z), .u = float(TEXTURE_PX(texture_index)), .v = float(TEXTURE_PY(texture_index) - min_y * TEXTURE_PIXEL_SIZE)};
+    }
+    else
+    {
+        // Top and bottom faces
+        min_y = (min_y & 0xF) ? min_y : 0;
+        max_y = (max_y & 0xF) ? max_y : 0;
+        uint8_t *ao_target = ao;
+        if ((min_y && face == FACE_NY) || (max_y && face == FACE_PY))
+            ao_target = ao_no_op;
+        Vec3i v_pos;
+
+        if (face == FACE_NY)
+        {
+            SMOOTH(ao_target);
+            v_pos = vertex_pos + (min_y ? vertical_add(cube_vertices[face][index], min_y) : cube_vertices16[face][index]);
+            vertices[index] = {.x = int16_t(v_pos.x), .y = int16_t(v_pos.y), .z = int16_t(v_pos.z), .u = float(TEXTURE_NX(texture_index)), .v = float(TEXTURE_PY(texture_index))};
+            index++;
+            SMOOTH(ao_target);
+            v_pos = vertex_pos + (min_y ? vertical_add(cube_vertices[face][index], min_y) : cube_vertices16[face][index]);
+            vertices[index] = {.x = int16_t(v_pos.x), .y = int16_t(v_pos.y), .z = int16_t(v_pos.z), .u = float(TEXTURE_NX(texture_index)), .v = float(TEXTURE_NY(texture_index))};
+            index++;
+            SMOOTH(ao_target);
+            v_pos = vertex_pos + (min_y ? vertical_add(cube_vertices[face][index], min_y) : cube_vertices16[face][index]);
+            vertices[index] = {.x = int16_t(v_pos.x), .y = int16_t(v_pos.y), .z = int16_t(v_pos.z), .u = float(TEXTURE_PX(texture_index)), .v = float(TEXTURE_NY(texture_index))};
+            index++;
+            SMOOTH(ao_target);
+            v_pos = vertex_pos + (min_y ? vertical_add(cube_vertices[face][index], min_y) : cube_vertices16[face][index]);
+            vertices[index] = {.x = int16_t(v_pos.x), .y = int16_t(v_pos.y), .z = int16_t(v_pos.z), .u = float(TEXTURE_PX(texture_index)), .v = float(TEXTURE_PY(texture_index))};
+        }
+        else
+        {
+            SMOOTH(ao_target);
+            v_pos = vertex_pos + (max_y ? vertical_add(cube_vertices[face][index], max_y) : cube_vertices16[face][index]);
+            vertices[index] = {.x = int16_t(v_pos.x), .y = int16_t(v_pos.y), .z = int16_t(v_pos.z), .u = float(TEXTURE_NX(texture_index)), .v = float(TEXTURE_PY(texture_index))};
+            index++;
+            SMOOTH(ao_target);
+            v_pos = vertex_pos + (max_y ? vertical_add(cube_vertices[face][index], max_y) : cube_vertices16[face][index]);
+            vertices[index] = {.x = int16_t(v_pos.x), .y = int16_t(v_pos.y), .z = int16_t(v_pos.z), .u = float(TEXTURE_NX(texture_index)), .v = float(TEXTURE_NY(texture_index))};
+            index++;
+            SMOOTH(ao_target);
+            v_pos = vertex_pos + (max_y ? vertical_add(cube_vertices[face][index], max_y) : cube_vertices16[face][index]);
+            vertices[index] = {.x = int16_t(v_pos.x), .y = int16_t(v_pos.y), .z = int16_t(v_pos.z), .u = float(TEXTURE_PX(texture_index)), .v = float(TEXTURE_NY(texture_index))};
+            index++;
+            SMOOTH(ao_target);
+            v_pos = vertex_pos + (max_y ? vertical_add(cube_vertices[face][index], max_y) : cube_vertices16[face][index]);
+            vertices[index] = {.x = int16_t(v_pos.x), .y = int16_t(v_pos.y), .z = int16_t(v_pos.z), .u = float(TEXTURE_PX(texture_index)), .v = float(TEXTURE_PY(texture_index))};
+        }
+    }
+#undef SMOOTH
+    if (out_vertices)
+    {
+        for (uint8_t i = 0; i < 4; i++)
+        {
+            out_vertices[i] = vertices[i];
+        }
+    }
+    if (out_lighting)
+    {
+        for (uint8_t i = 0; i < 4; i++)
+        {
+            out_lighting[i] = lighting[i];
+        }
+    }
+    if (out_ao)
+    {
+        for (uint8_t i = 0; i < 4; i++)
+        {
+            out_ao[i] = ao[i];
+        }
+    }
+}
+
+int render_face(gertex::DisplayList<ShortLitIndexed> *list, Vec3i pos, uint8_t face, uint32_t texture_index, BlockState *block, uint8_t min_y, uint8_t max_y)
 {
     uint8_t ao[4] = {0, 0, 0, 0};
     uint8_t lighting[4] = {0, 0, 0, 0};
-    gertex::Vertex16 vertices[4];
+    ShortLitIndexed vertices[4];
     uint8_t index = 0;
     get_face(pos, face, texture_index, block, min_y, max_y, vertices, lighting, ao);
     if (texture_index >= 240 && texture_index < 250)
@@ -421,8 +551,8 @@ int render_face(gertex::DisplayList<gertex::Vertex16> *list, Vec3i pos, uint8_t 
     index = (ao[0] + ao[3] > ao[1] + ao[2]);
     for (int i = 0; i < 4; i++)
     {
-        vertices[i].i = lighting[i];
-        vertices[i].nrm = face + ao[i];
+        vertices[i].l = lighting[i];
+        vertices[i].i = face + ao[i];
     }
     list->put(vertices[index]);
     index = (index + 1) & 3;
@@ -434,11 +564,11 @@ int render_face(gertex::DisplayList<gertex::Vertex16> *list, Vec3i pos, uint8_t 
     return 4;
 }
 
-int render_back_face(gertex::DisplayList<gertex::Vertex16> *list, Vec3i pos, uint8_t face, uint32_t texture_index, BlockState *block, uint8_t min_y, uint8_t max_y)
+int render_back_face(gertex::DisplayList<ShortLitIndexed> *list, Vec3i pos, uint8_t face, uint32_t texture_index, BlockState *block, uint8_t min_y, uint8_t max_y)
 {
     uint8_t ao[4] = {0, 0, 0, 0};
     uint8_t lighting[4] = {0, 0, 0, 0};
-    gertex::Vertex16 vertices[4];
+    ShortLitIndexed vertices[4];
     uint8_t index = 0;
     get_face(pos, face, texture_index, block, min_y, max_y, vertices, lighting, ao);
     if (texture_index >= 240 && texture_index < 250)
@@ -454,8 +584,8 @@ int render_back_face(gertex::DisplayList<gertex::Vertex16> *list, Vec3i pos, uin
     index = (ao[0] + ao[3] > ao[1] + ao[2]);
     for (int i = 0; i < 4; i++)
     {
-        vertices[i].i = lighting[i];
-        vertices[i].nrm = face + ao[i];
+        vertices[i].l = lighting[i];
+        vertices[i].i = face + ao[i];
     }
     list->put(vertices[3 - index]);
     index = (index + 1) & 3;
@@ -473,10 +603,10 @@ void render_single_block_at(BlockState &selected_block, const Vec3i &pos, uint8_
     gertex::set_pos_precision(GX_S16, frac_bits);
     gertex::set_color_format(1, GX_INDEX8);
 
-    gertex::DisplayListBuffered16 list(128, VERTEX_ATTR_LENGTH);
-    list.begin(GX_QUADS);
+    gertex::DisplayList<ShortLitIndexed> list;
+    list.begin(GX_QUADS, 128);
     block_list[selected_block.id]->render(&list, &selected_block, pos);
-    list.flush();
+    list.execute();
 
     gertex::set_state(state);
 }
@@ -493,44 +623,54 @@ void render_block_as_item(BlockState &selected_block)
 
 void render_single_item(uint32_t texture_index, bool transparency, uint8_t light)
 {
-    Vec3f vertex_pos = Vec3f(0, 0, 0);
-    GX_BeginGroup(GX_QUADS, 4);
-    // Render the selected block.
-    GX_VertexLit({vertex_pos + Vec3f(0.5, -.5, 0), TEXTURE_PX(texture_index), TEXTURE_NY(texture_index)}, light, FACE_PY);
-    GX_VertexLit({vertex_pos + Vec3f(0.5, 0.5, 0), TEXTURE_PX(texture_index), TEXTURE_PY(texture_index)}, light, FACE_PY);
-    GX_VertexLit({vertex_pos + Vec3f(-.5, 0.5, 0), TEXTURE_NX(texture_index), TEXTURE_PY(texture_index)}, light, FACE_PY);
-    GX_VertexLit({vertex_pos + Vec3f(-.5, -.5, 0), TEXTURE_NX(texture_index), TEXTURE_NY(texture_index)}, light, FACE_PY);
-    // End the group
-    GX_EndGroup();
+    gertex::DisplayList<ShortLitIndexed> displist;
+    displist.begin(GX_QUADS, 4);
+    displist.put(ShortLitIndexed{.x = +16, .y = -16, .z = 0, .l = light, .i = FACE_PY, .u = TEXTURE_PX(texture_index), .v = TEXTURE_NY(texture_index)});
+    displist.put(ShortLitIndexed{.x = +16, .y = +16, .z = 0, .l = light, .i = FACE_PY, .u = TEXTURE_PX(texture_index), .v = TEXTURE_PY(texture_index)});
+    displist.put(ShortLitIndexed{.x = -16, .y = +16, .z = 0, .l = light, .i = FACE_PY, .u = TEXTURE_NX(texture_index), .v = TEXTURE_PY(texture_index)});
+    displist.put(ShortLitIndexed{.x = -16, .y = -16, .z = 0, .l = light, .i = FACE_PY, .u = TEXTURE_NX(texture_index), .v = TEXTURE_NY(texture_index)});
+    displist.execute();
 }
 
 void render_item_pixel(uint32_t texture_index, uint8_t x, uint8_t y, bool x_next, bool y_next, uint8_t light)
 {
-    GX_BeginGroup(GX_QUADS, (1 + x_next + y_next) << 2);
+    gertex::DisplayList<ShortLitIndexed> displist;
+    int x1 = 16 - int(x << 1);
+    int y1 = int(y << 1) - 16;
+    int x0 = x1 - 2;
+    int y0 = y1 + 2;
+
+    int z0 = -20;
+    int z1 = -16;
+
+    float u1 = TEXTURE_X(texture_index) + x * TEXTURE_PIXEL_SIZE;
+    float v1 = TEXTURE_Y(texture_index) + y * TEXTURE_PIXEL_SIZE;
+    float u0 = u1 + TEXTURE_PIXEL_SIZE;
+    float v0 = v1 + TEXTURE_PIXEL_SIZE;
     // Render the selected pixel.
-    GX_VertexLit({Vec3f(+.5 - x * 0.0625 - 0.0625, -.5 + y * 0.0625, -.5), TEXTURE_X(texture_index) + (x + 1) * BASE3D_PIXEL_UV_SCALE, TEXTURE_Y(texture_index) + y * BASE3D_PIXEL_UV_SCALE}, light, FACE_PX);
-    GX_VertexLit({Vec3f(+.5 - x * 0.0625 - 0.0625, -.5 + y * 0.0625 + 0.0625, -.5), TEXTURE_X(texture_index) + (x + 1) * BASE3D_PIXEL_UV_SCALE, TEXTURE_Y(texture_index) + (y + 1) * BASE3D_PIXEL_UV_SCALE}, light, FACE_PX);
-    GX_VertexLit({Vec3f(+.5 - x * 0.0625, -.5 + y * 0.0625 + 0.0625, -.5), TEXTURE_X(texture_index) + x * BASE3D_PIXEL_UV_SCALE, TEXTURE_Y(texture_index) + (y + 1) * BASE3D_PIXEL_UV_SCALE}, light, FACE_PX);
-    GX_VertexLit({Vec3f(+.5 - x * 0.0625, -.5 + y * 0.0625, -.5), TEXTURE_X(texture_index) + x * BASE3D_PIXEL_UV_SCALE, TEXTURE_Y(texture_index) + y * BASE3D_PIXEL_UV_SCALE}, light, FACE_PX);
+
+    displist.begin(GX_QUADS, (1 + x_next + y_next) << 2);
+    displist.put(ShortLitIndexed{.x = x0, .y = y1, .z = z1, .l = light, .i = FACE_PX, .u = u0, .v = v0});
+    displist.put(ShortLitIndexed{.x = x0, .y = y0, .z = z1, .l = light, .i = FACE_PX, .u = u0, .v = v1});
+    displist.put(ShortLitIndexed{.x = x1, .y = y0, .z = z1, .l = light, .i = FACE_PX, .u = u1, .v = v1});
+    displist.put(ShortLitIndexed{.x = x1, .y = y1, .z = z1, .l = light, .i = FACE_PX, .u = u1, .v = v0});
 
     if (x_next)
     {
         // Render the selected pixel.
-        GX_VertexLit({Vec3f(+.5 - x * 0.0625 - 0.0625, -.5 + y * 0.0625, -.625), TEXTURE_X(texture_index) + (x + 1) * BASE3D_PIXEL_UV_SCALE, TEXTURE_Y(texture_index) + y * BASE3D_PIXEL_UV_SCALE}, light, FACE_PZ);
-        GX_VertexLit({Vec3f(+.5 - x * 0.0625 - 0.0625, -.5 + y * 0.0625 + 0.0625, -.625), TEXTURE_X(texture_index) + (x + 1) * BASE3D_PIXEL_UV_SCALE, TEXTURE_Y(texture_index) + (y + 1) * BASE3D_PIXEL_UV_SCALE}, light, FACE_PZ);
-        GX_VertexLit({Vec3f(+.5 - x * 0.0625 - 0.0625, -.5 + y * 0.0625 + 0.0625, -.5), TEXTURE_X(texture_index) + x * BASE3D_PIXEL_UV_SCALE, TEXTURE_Y(texture_index) + (y + 1) * BASE3D_PIXEL_UV_SCALE}, light, FACE_PZ);
-        GX_VertexLit({Vec3f(+.5 - x * 0.0625 - 0.0625, -.5 + y * 0.0625, -.5), TEXTURE_X(texture_index) + x * BASE3D_PIXEL_UV_SCALE, TEXTURE_Y(texture_index) + y * BASE3D_PIXEL_UV_SCALE}, light, FACE_PZ);
+        displist.put(ShortLitIndexed{.x = x0, .y = y1, .z = z0, .l = light, .i = FACE_PY, .u = u0, .v = v0});
+        displist.put(ShortLitIndexed{.x = x0, .y = y0, .z = z0, .l = light, .i = FACE_PY, .u = u0, .v = v1});
+        displist.put(ShortLitIndexed{.x = x0, .y = y0, .z = z1, .l = light, .i = FACE_PY, .u = u1, .v = v1});
+        displist.put(ShortLitIndexed{.x = x0, .y = y1, .z = z1, .l = light, .i = FACE_PY, .u = u1, .v = v0});
     }
     if (y_next)
     {
-        // Render the selected pixel.
-        GX_VertexLit({Vec3f(+.5 - x * 0.0625 - 0.0625, -.5 + y * 0.0625, -.625), TEXTURE_X(texture_index) + (x + 1) * BASE3D_PIXEL_UV_SCALE, TEXTURE_Y(texture_index) + y * BASE3D_PIXEL_UV_SCALE}, light, FACE_PY);
-        GX_VertexLit({Vec3f(+.5 - x * 0.0625 - 0.0625, -.5 + y * 0.0625, -.5), TEXTURE_X(texture_index) + (x + 1) * BASE3D_PIXEL_UV_SCALE, TEXTURE_Y(texture_index) + (y + 1) * BASE3D_PIXEL_UV_SCALE}, light, FACE_PY);
-        GX_VertexLit({Vec3f(+.5 - x * 0.0625, -.5 + y * 0.0625, -.5), TEXTURE_X(texture_index) + x * BASE3D_PIXEL_UV_SCALE, TEXTURE_Y(texture_index) + (y + 1) * BASE3D_PIXEL_UV_SCALE}, light, FACE_PY);
-        GX_VertexLit({Vec3f(+.5 - x * 0.0625, -.5 + y * 0.0625, -.625), TEXTURE_X(texture_index) + x * BASE3D_PIXEL_UV_SCALE, TEXTURE_Y(texture_index) + y * BASE3D_PIXEL_UV_SCALE}, light, FACE_PY);
+        displist.put(ShortLitIndexed{.x = x0, .y = y1, .z = z0, .l = light, .i = FACE_PY, .u = u0, .v = v0});
+        displist.put(ShortLitIndexed{.x = x0, .y = y1, .z = z1, .l = light, .i = FACE_PY, .u = u0, .v = v1});
+        displist.put(ShortLitIndexed{.x = x1, .y = y1, .z = z1, .l = light, .i = FACE_PY, .u = u1, .v = v1});
+        displist.put(ShortLitIndexed{.x = x1, .y = y1, .z = z0, .l = light, .i = FACE_PY, .u = u1, .v = v0});
     }
-    // End the group
-    GX_EndGroup();
+    displist.execute();
 }
 
 // Assuming a right-handed coordinate system and that the angles are in degrees. X = pitch, Y = yaw
@@ -614,99 +754,123 @@ void draw_particles(Camera &camera, Particle *particles, int count)
     // Use floats for vertex positions
     gertex::set_pos_precision(GX_F32, 0);
 
-    // Bake vertex properties
+    // Prepare transform
+    Mtx pos_mtx;
     Mtx rot_mtx;
+    Mtx rot_y;
     guVector rot_vec = camera.transform.get_rotation();
-    Vertex vertices[4];
+    guMtxRotDeg(rot_mtx, 'x', rot_vec.x);
+    guMtxRotDeg(rot_y, 'y', rot_vec.y);
+    guMtxConcat(rot_y, rot_mtx, rot_mtx);
+    guMtxApplyTrans(rot_mtx, pos_mtx, -0.5f, -0.5f, 0);
+    FloatLitIndexed vertices_ind[4];
+    FloatLitColored vertices_clr[4];
+
+    // Bake vertex properties
     for (int i = 0; i < 4; i++)
     {
-        int x = (i == 0 || i == 3);
-        int y = (i > 1);
-        guVector vertex{(x - 0.5f), (y - 0.5f), 0};
+        const int x = (i >> 1);
+        const int y = (i ^ x) & 1;
+        guVector vertex = {float(x), float(y), 0};
+        guVecMultiply(pos_mtx, &vertex, &vertex);
 
-        guMtxRotDeg(rot_mtx, 'x', rot_vec.x);
-        guVecMultiply(rot_mtx, &vertex, &vertex);
-        guMtxRotDeg(rot_mtx, 'y', rot_vec.y);
-        guVecMultiply(rot_mtx, &vertex, &vertex);
+        const float u = (x << 2) * TEXTURE_PIXEL_SIZE;
+        const float v = ((!y) << 2) * TEXTURE_PIXEL_SIZE;
 
-        vertices[i] = Vertex(vertex, (x << 2) * BASE3D_PIXEL_UV_SCALE, (y << 2) * BASE3D_PIXEL_UV_SCALE);
+        vertices_ind[i] = {.x = vertex.x, .y = vertex.y, .z = vertex.z, .u = u, .v = v};
+
+        vertices_clr[i] = {.x = vertex.x, .y = vertex.y, .z = vertex.z, .u = u, .v = v};
     }
 
-    // Draw particles on a per-type basis
-    for (int t = 0; t < PTYPE_MAX; t++)
+    gertex::DisplayList<FloatLitIndexed> displist_blocks;
+    gertex::DisplayList<FloatLitIndexed> displist_particles;
+    gertex::DisplayList<FloatLitColored> displist_colors;
+    displist_blocks.begin(GX_QUADS, count << 2);
+    displist_particles.begin(GX_QUADS, count << 2);
+    displist_colors.begin(GX_QUADS, count << 2);
+
+    // Draw particles
+    for (int i = 0; i < count; i++)
     {
-        // Enumerate visible particles
-        int visible_count = 0;
-        for (int i = 0; i < count; i++)
+        Particle &particle = particles[i];
+        if (particle.life_time)
         {
-            Particle &particle = particles[i];
-            if (particle.life_time && particle.type == t)
-                visible_count++;
-        }
+            float scale = (particle.size / 64.f);
 
-        if (visible_count == 0)
-            continue;
-
-        if (t == PTYPE_BLOCK_BREAK || t == PTYPE_GENERIC)
-        {
-            // Enable indexed colors
-            gertex::set_color_format(1, GX_INDEX8);
-        }
-        else if (t == PTYPE_TINY_SMOKE)
-        {
-            // Enable direct colors
-            gertex::set_color_format(1, GX_DIRECT);
-        }
-
-        use_texture(t == 0 ? terrain_texture : particles_texture);
-
-        GX_BeginGroup(GX_QUADS, visible_count << 2);
-
-        // Draw particles
-        for (int i = 0; i < count; i++)
-        {
-            Particle &particle = particles[i];
-            if (particle.life_time && particle.type == t)
+            switch (particle.type)
             {
+            case PTYPE_BLOCK_BREAK:
                 for (int j = 0; j < 4; j++)
                 {
-                    Vertex vertex = vertices[j];
-                    vertex.pos = vertex.pos * (particle.size / 64.f);
-                    vertex.pos = vertex.pos + particle.position;
-
-                    if (t == PTYPE_BLOCK_BREAK)
-                    {
-                        vertex.x_uv += particle.u * BASE3D_PIXEL_UV_SCALE;
-                        vertex.y_uv += particle.v * BASE3D_PIXEL_UV_SCALE;
-                        GX_VertexLitF(vertex, particle.brightness);
-                    }
-                    else if (t == PTYPE_TINY_SMOKE)
-                    {
-                        int x = (j == 0 || j == 3);
-                        int y = (j > 1);
-                        float brightness_value = ((particle.brightness & 0xF) | (particle.brightness >> 4)) * 0.0625f + 0.0625f;
-                        vertex.x_uv = ((x << 4) + (int(particle.life_time * 16.0f / float(particle.max_life_time)) << 4)) * BASE3D_PIXEL_UV_SCALE;
-                        vertex.y_uv = (y << 4) * BASE3D_PIXEL_UV_SCALE;
-                        vertex.color_r = particle.r * brightness_value;
-                        vertex.color_g = particle.g * brightness_value;
-                        vertex.color_b = particle.b * brightness_value;
-                        vertex.color_a = particle.a;
-                        GX_VertexF(vertex);
-                    }
-                    else if (t == PTYPE_GENERIC)
-                    {
-                        int x = (j == 0 || j == 3);
-                        int y = (j > 1);
-                        vertex.x_uv = ((x << 4) + particle.u) * BASE3D_PIXEL_UV_SCALE;
-                        vertex.y_uv = ((y << 4) + particle.v) * BASE3D_PIXEL_UV_SCALE;
-                        GX_VertexLitF(vertex, particle.brightness);
-                    }
+                    const FloatLitIndexed &vertex = vertices_ind[j];
+                    displist_blocks.put({
+                        .x = vertex.x * scale + particle.position.x,
+                        .y = vertex.y * scale + particle.position.y,
+                        .z = vertex.z * scale + particle.position.z,
+                        .l = particle.brightness,
+                        .i = FACE_PY,
+                        .u = vertex.u + particle.u * TEXTURE_PIXEL_SIZE,
+                        .v = vertex.v + particle.v * TEXTURE_PIXEL_SIZE,
+                    });
                 }
+                break;
+
+            case PTYPE_TINY_SMOKE:
+                for (int j = 0; j < 4; j++)
+                {
+                    const int x = (i >> 1);
+                    const int y = (i ^ x) & 1;
+
+                    const FloatLitColored &vertex = vertices_clr[j];
+                    displist_colors.put({
+                        .x = vertex.x * scale + particle.position.x,
+                        .y = vertex.y * scale + particle.position.y,
+                        .z = vertex.z * scale + particle.position.z,
+                        .l = particle.brightness,
+                        .r = particle.r,
+                        .g = particle.g,
+                        .b = particle.b,
+                        .a = particle.a,
+                        .u = ((x << 4) + (int(particle.life_time * 16.0f / float(particle.max_life_time)) << 4)) * TEXTURE_PIXEL_SIZE,
+                        .v = (y << 4) * TEXTURE_PIXEL_SIZE,
+                    });
+                }
+                break;
+            case PTYPE_GENERIC:
+                for (int j = 0; j < 4; j++)
+                {
+                    const FloatLitIndexed &vertex = vertices_ind[j];
+
+                    displist_particles.put({
+                        .x = vertex.x * scale + particle.position.x,
+                        .y = vertex.y * scale + particle.position.y,
+                        .z = vertex.z * scale + particle.position.z,
+                        .l = particle.brightness,
+                        .i = FACE_PY,
+                        .u = vertex.u * 4 + particle.u * TEXTURE_PIXEL_SIZE,
+                        .v = vertex.v * 4 + particle.v * TEXTURE_PIXEL_SIZE,
+                    });
+                }
+                break;
+            default:
+                break;
             }
         }
-
-        GX_EndGroup();
     }
+
+    // Enable indexed colors
+    gertex::set_color_format(1, GX_INDEX8);
+
+    use_texture(terrain_texture);
+    displist_blocks.execute();
+
+    use_texture(particles_texture);
+    displist_particles.execute();
+
+    // Enable direct colors
+    gertex::set_color_format(1, GX_DIRECT);
+    displist_colors.execute();
+
     gertex::set_state(state);
 }
 
@@ -783,12 +947,13 @@ void draw_frustum(const Camera &cam)
 
     auto draw_quad = [](Vec3f a, Vec3f b, Vec3f c, Vec3f d, uint8_t r, uint8_t g, uint8_t bcol)
     {
-        GX_BeginGroup(GX_QUADS, 4);
-        GX_VertexF({d, 0, 1, r, g, bcol, 127});
-        GX_VertexF({c, 1, 1, r, g, bcol, 127});
-        GX_VertexF({b, 1, 0, r, g, bcol, 127});
-        GX_VertexF({a, 0, 0, r, g, bcol, 127});
-        GX_EndGroup();
+        gertex::DisplayList<FloatLitColored> displist;
+        displist.begin(GX_QUADS, 4);
+        displist.put(FloatLitColored{.x = d.x, .y = d.y, .z = d.z, .l = FACE_PY, .r = r, .g = g, .b = bcol, .a = 127, .u = 0, .v = 1});
+        displist.put(FloatLitColored{.x = c.x, .y = c.y, .z = c.z, .l = FACE_PY, .r = r, .g = g, .b = bcol, .a = 127, .u = 1, .v = 1});
+        displist.put(FloatLitColored{.x = b.x, .y = b.y, .z = b.z, .l = FACE_PY, .r = r, .g = g, .b = bcol, .a = 127, .u = 1, .v = 0});
+        displist.put(FloatLitColored{.x = a.x, .y = a.y, .z = a.z, .l = FACE_PY, .r = r, .g = g, .b = bcol, .a = 127, .u = 0, .v = 0});
+        displist.execute();
     };
 
     // Near plane - RED
@@ -902,13 +1067,15 @@ void draw_stars()
         vertices.resize(index);
         generated = true;
     }
-    int brightness_level = (get_star_brightness() * 255);
+    uint8_t brightness_level = (get_star_brightness() * 255);
     if (brightness_level > 0)
     {
-        GX_BeginGroup(GX_QUADS, vertices.size());
-        for (size_t i = 0; i < vertices.size(); i++)
-            GX_Vertex(Vertex(vertices[i ^ 3], 0, 0, brightness_level, brightness_level, brightness_level, brightness_level));
-        GX_EndGroup();
+        gertex::DisplayList<FloatLitColored> displist;
+        displist.begin(GX_QUADS, vertices.size());
+
+        for (int i = vertices.size(); i-- > 0;)
+            displist.put(FloatLitColored{.x = vertices[i].x, .y = vertices[i].y, .z = vertices[i].z, .l = 255, .r = brightness_level, .g = brightness_level, .b = brightness_level, .a = brightness_level, .u = 0, .v = 0});
+        displist.execute();
     }
 }
 
@@ -1051,9 +1218,6 @@ void draw_sunrise()
 
     GX_SetZMode(GX_TRUE, GX_LEQUAL, GX_FALSE);
 
-    // Use floats for vertex positions
-    gertex::set_pos_precision(GX_F32, 0);
-
     use_texture(white_texture);
 
     float celestial_angle = get_celestial_angle();
@@ -1074,20 +1238,21 @@ void draw_sunrise()
     float centerY = 100.0f;
     float centerZ = 0.0f;
 
-    GX_BeginGroup(GX_TRIANGLEFAN, quality + 2);
+    gertex::DisplayList<FloatLitColored> displist;
+    displist.begin(GX_TRIANGLEFAN, quality + 2);
 
     // Draw the center vertex
-    GX_VertexF(Vertex(Vec3f(centerX, centerY, centerZ), 0, 0, r, g, b, a));
+    displist.put(FloatLitColored{.x = centerX, .y = centerY, .z = centerZ, .l = 255, .r = r, .g = g, .b = b, .a = a, .u = 0, .v = 0});
 
     // Draw the outer vertices
     for (int i = 0; i <= quality; ++i)
     {
         float v = (float)i * (float)M_PI * -2.0f / (float)quality;
-        float x = std::sin(v);
-        float z = std::cos(v);
-        GX_VertexF(Vertex(Vec3f(x * 120.0f, z * 120.0f, -z * 40.0f * sunrise_color[3]), 0, 0, r, g, b, 0));
+        float sv = std::sin(v);
+        float cv = std::cos(v);
+        displist.put(FloatLitColored{.x = sv * 120.0f, .y = cv * 120.0f, .z = -cv * 40.0f * sunrise_color[3], .l = 255, .r = r, .g = g, .b = b, .a = 0, .u = 0, .v = 0});
     }
-    GX_EndGroup();
+    displist.execute();
 
     gertex::set_state(state);
 }
@@ -1096,6 +1261,11 @@ void draw_sky()
 {
     if (!render_world)
         return;
+
+    gertex::set_pos_precision(GX_F32, 0);
+    gertex::set_color_format(0, GX_INDEX8);
+    gertex::set_color_format(1, GX_DIRECT);
+
     // Disable fog
     gertex::use_fog(false);
 
@@ -1115,11 +1285,6 @@ void draw_sky()
     float sky_alpha = get_sky_multiplier();
     if (sky_alpha > 0.0f)
     {
-        gertex::set_color_format(1, GX_DIRECT);
-
-        // Use short vertex positions with no fractional bits
-        gertex::set_pos_precision(GX_S16, 0);
-
         // Use default blend mode
         gertex::set_blending(gertex::GXBlendMode::normal);
         gertex::set_alpha_cutoff(0);
@@ -1129,24 +1294,26 @@ void draw_sky()
 
         gertex::use_matrix(camera.apply_transform(transform));
 
-        float sky_dist = FOG_DISTANCE * 2 / BASE3D_POS_FRAC;
+        float sky_dist = FOG_DISTANCE * 2;
         GXColor sky_color = get_sky_color();
 
         // Approach 2: Draw XZ cylinder (without caps) with radius = sky_dist, with 16 faces
-        GX_BeginGroup(GX_TRIANGLES, 48);
+
+        gertex::DisplayList<FloatLitColored> displist;
+        displist.begin(GX_TRIANGLES, 48);
         for (int i = 0; i < 16;)
         {
             float v1 = (float)i++ * (float)M_PI * 2.0f / 16.0f;
             float v2 = (float)i * (float)M_PI * 2.0f / 16.0f;
-            float x1 = std::sin(v1);
-            float z1 = std::cos(v1);
-            float x2 = std::sin(v2);
-            float z2 = std::cos(v2);
-            GX_Vertex(Vertex(Vec3f(x1 * sky_dist, 0, z1 * sky_dist), 0, 1, sky_color.r, sky_color.g, sky_color.b, 0));
-            GX_Vertex(Vertex(Vec3f(x2 * sky_dist, 0, z2 * sky_dist), 1, 1, sky_color.r, sky_color.g, sky_color.b, 0));
-            GX_Vertex(Vertex(Vec3f(0, +1, 0), 1, 0, sky_color.r, sky_color.g, sky_color.b, uint8_t(sky_alpha * 255)));
+            float x1 = std::sin(v1) * sky_dist;
+            float z1 = std::cos(v1) * sky_dist;
+            float x2 = std::sin(v2) * sky_dist;
+            float z2 = std::cos(v2) * sky_dist;
+            displist.put(FloatLitColored{.x = x1, .y = 0, .z = z1, .l = 255, .r = sky_color.r, .g = sky_color.g, .b = sky_color.b, .a = 0, .u = 0, .v = 1});
+            displist.put(FloatLitColored{.x = x2, .y = 0, .z = z2, .l = 255, .r = sky_color.r, .g = sky_color.g, .b = sky_color.b, .a = 0, .u = 1, .v = 1});
+            displist.put(FloatLitColored{.x = 0, .y = 32, .z = 0, .l = 255, .r = sky_color.r, .g = sky_color.g, .b = sky_color.b, .a = uint8_t(sky_alpha * 255), .u = 1, .v = 0});
         }
-        GX_EndGroup();
+        displist.execute();
 
         // Restore previous blend params
         gertex::set_blending(gertex::GXBlendMode::additive);
@@ -1155,11 +1322,7 @@ void draw_sky()
         gertex::use_fog(false);
     }
 
-    // Use short vertex positions with fractional bits
-    gertex::set_pos_precision(GX_S16, BASE3D_POS_FRAC_BITS);
-
     // Prepare rendering the celestial bodies
-    gertex::set_color_format(1, GX_DIRECT);
 
     Transform star_transform;
     star_transform.set_position(camera.transform.get_position());
@@ -1172,23 +1335,30 @@ void draw_sky()
     float dist = 98.0f;
 
     // Draw sun
-    use_texture(sun_texture);
-    GX_BeginGroup(GX_QUADS, 4);
-    GX_Vertex(Vertex(Vec3f(-size, +dist, +size), 0, 1));
-    GX_Vertex(Vertex(Vec3f(+size, +dist, +size), 1, 1));
-    GX_Vertex(Vertex(Vec3f(+size, +dist, -size), 1, 0));
-    GX_Vertex(Vertex(Vec3f(-size, +dist, -size), 0, 0));
-    GX_EndGroup();
+    {
+        use_texture(sun_texture);
+
+        gertex::DisplayList<FloatLitColored> displist;
+        displist.begin(GX_QUADS, 4);
+        displist.put(FloatLitColored{.x = -size, .y = +dist, .z = +size, .l = 255, .r = 255, .g = 255, .b = 255, .a = 255, .u = 0, .v = 1});
+        displist.put(FloatLitColored{.x = +size, .y = +dist, .z = +size, .l = 255, .r = 255, .g = 255, .b = 255, .a = 255, .u = 1, .v = 1});
+        displist.put(FloatLitColored{.x = +size, .y = +dist, .z = -size, .l = 255, .r = 255, .g = 255, .b = 255, .a = 255, .u = 1, .v = 0});
+        displist.put(FloatLitColored{.x = -size, .y = +dist, .z = -size, .l = 255, .r = 255, .g = 255, .b = 255, .a = 255, .u = 0, .v = 0});
+        displist.execute();
+    }
 
     // Draw moon
-    use_texture(moon_texture);
-    GX_BeginGroup(GX_QUADS, 4);
-    GX_Vertex(Vertex(Vec3f(-size, -dist, -size), 0, 0));
-    GX_Vertex(Vertex(Vec3f(+size, -dist, -size), 1, 0));
-    GX_Vertex(Vertex(Vec3f(+size, -dist, +size), 1, 1));
-    GX_Vertex(Vertex(Vec3f(-size, -dist, +size), 0, 1));
-    GX_EndGroup();
+    {
+        use_texture(moon_texture);
 
+        gertex::DisplayList<FloatLitColored> displist;
+        displist.begin(GX_QUADS, 4);
+        displist.put(FloatLitColored{.x = -size, .y = -dist, .z = -size, .l = 255, .r = 255, .g = 255, .b = 255, .a = 255, .u = 0, .v = 0});
+        displist.put(FloatLitColored{.x = +size, .y = -dist, .z = -size, .l = 255, .r = 255, .g = 255, .b = 255, .a = 255, .u = 1, .v = 0});
+        displist.put(FloatLitColored{.x = +size, .y = -dist, .z = +size, .l = 255, .r = 255, .g = 255, .b = 255, .a = 255, .u = 1, .v = 1});
+        displist.put(FloatLitColored{.x = -size, .y = -dist, .z = +size, .l = 255, .r = 255, .g = 255, .b = 255, .a = 255, .u = 0, .v = 1});
+        displist.execute();
+    }
     // Enable fog
     gertex::use_fog(true);
 
@@ -1198,14 +1368,11 @@ void draw_sky()
     gertex::set_alpha_cutoff(0);
     GX_SetZMode(GX_TRUE, GX_LEQUAL, GX_FALSE);
 
-    // Here we use 0 fractional bits for the position data, because we're drawing large objects.
-    gertex::set_pos_precision(GX_S16, 0);
-    constexpr float scale = 1.0f / BASE3D_POS_FRAC;
     // Clouds texture is massive.
-    size = 2048.0f * scale;
+    size = 2048.0f;
 
     // The clouds are placed at y=108
-    dist = 108.0f * scale;
+    dist = 108.0f;
 
     Transform clouds_transform;
     clouds_transform.set_position({0, 0, 0});
@@ -1222,11 +1389,14 @@ void draw_sky()
     uint8_t sky_b = (sky_multiplier * 216.75f + 38.25f);
 
     // Draw clouds
-    use_texture(clouds_texture);
-    GX_BeginGroup(GX_QUADS, 4);
-    GX_Vertex(Vertex(Vec3f(-size, dist, +size), 0, 2 + uv_offset, sky_r, sky_g, sky_b));
-    GX_Vertex(Vertex(Vec3f(+size, dist, +size), 2, 2 + uv_offset, sky_r, sky_g, sky_b));
-    GX_Vertex(Vertex(Vec3f(+size, dist, -size), 2, 0 + uv_offset, sky_r, sky_g, sky_b));
-    GX_Vertex(Vertex(Vec3f(-size, dist, -size), 0, 0 + uv_offset, sky_r, sky_g, sky_b));
-    GX_EndGroup();
+    {
+        use_texture(clouds_texture);
+        gertex::DisplayList<FloatLitColored> displist;
+        displist.begin(GX_QUADS, 4);
+        displist.put(FloatLitColored{.x = -size, .y = dist, .z = +size, .l = 255, .r = sky_r, .g = sky_g, .b = sky_b, .a = 255, .u = 0, .v = 2 + uv_offset});
+        displist.put(FloatLitColored{.x = +size, .y = dist, .z = +size, .l = 255, .r = sky_r, .g = sky_g, .b = sky_b, .a = 255, .u = 2, .v = 2 + uv_offset});
+        displist.put(FloatLitColored{.x = +size, .y = dist, .z = -size, .l = 255, .r = sky_r, .g = sky_g, .b = sky_b, .a = 255, .u = 2, .v = 0 + uv_offset});
+        displist.put(FloatLitColored{.x = -size, .y = dist, .z = -size, .l = 255, .r = sky_r, .g = sky_g, .b = sky_b, .a = 255, .u = 0, .v = 0 + uv_offset});
+        displist.execute();
+    }
 }

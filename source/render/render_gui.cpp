@@ -41,8 +41,11 @@ GXColor get_text_color_at(int index)
     return text_colors[index];
 }
 
-int draw_textured_quad(GXTexObj &texture, int32_t x, int32_t y, int32_t w, int32_t h, vfloat_t u1, vfloat_t v1, vfloat_t u2, vfloat_t v2, float scale)
+int draw_textured_quad(GXTexObj &texture, int32_t x, int32_t y, int32_t w, int32_t h, vfloat_t u1, vfloat_t v1, vfloat_t u2, vfloat_t v2)
 {
+    gertex::GXState state = gertex::get_state();
+    gertex::set_color_format(0, GX_INDEX8);
+    gertex::set_color_format(1, GX_DIRECT);
     use_texture(texture);
     float scale_u = 1. / GX_GetTexObjWidth(&texture);
     float scale_v = 1. / GX_GetTexObjHeight(&texture);
@@ -50,17 +53,25 @@ int draw_textured_quad(GXTexObj &texture, int32_t x, int32_t y, int32_t w, int32
     u2 *= scale_u;
     v1 *= scale_v;
     v2 *= scale_v;
-    GX_BeginGroup(GX_QUADS, 4);
-    GX_Vertex(Vertex(scale * Vec3f(x, y, 0), u1, v1));
-    GX_Vertex(Vertex(scale * Vec3f(x + w, y, 0), u2, v1));
-    GX_Vertex(Vertex(scale * Vec3f(x + w, y + h, 0), u2, v2));
-    GX_Vertex(Vertex(scale * Vec3f(x, y + h, 0), u1, v2));
-    GX_EndGroup();
+
+    int x0 = x;
+    int y0 = y;
+    int x1 = w + x0;
+    int y1 = h + y0;
+    gertex::DisplayList<ShortLitColored> displist;
+    displist.begin(GX_QUADS, 4);
+    displist.put(ShortLitColored{.x = x0, .y = y0, .z = 0, .l = 255, .r = 255, .g = 255, .b = 255, .a = 255, .u = u1, .v = v1});
+    displist.put(ShortLitColored{.x = x1, .y = y0, .z = 0, .l = 255, .r = 255, .g = 255, .b = 255, .a = 255, .u = u2, .v = v1});
+    displist.put(ShortLitColored{.x = x1, .y = y1, .z = 0, .l = 255, .r = 255, .g = 255, .b = 255, .a = 255, .u = u2, .v = v2});
+    displist.put(ShortLitColored{.x = x0, .y = y1, .z = 0, .l = 255, .r = 255, .g = 255, .b = 255, .a = 255, .u = u1, .v = v2});
+    displist.execute();
+
+    gertex::set_state(state);
     return 4;
 }
 
 // NOTE: This function doesn't load the texture automatically because it's used by font rendering. Make sure to call use_texture before calling this function.
-int draw_colored_sprite(GXTexObj &texture, Vec2i pos, Vec2i size, vfloat_t u1, vfloat_t v1, vfloat_t u2, vfloat_t v2, GXColor color, float scale)
+int draw_colored_sprite(GXTexObj &texture, Vec2i pos, Vec2i size, vfloat_t u1, vfloat_t v1, vfloat_t u2, vfloat_t v2, GXColor color)
 {
     uint8_t r = color.r;
     uint8_t g = color.g;
@@ -72,14 +83,19 @@ int draw_colored_sprite(GXTexObj &texture, Vec2i pos, Vec2i size, vfloat_t u1, v
     u2 *= scale_u;
     v1 *= scale_v;
     v2 *= scale_v;
-    pos.x = (pos.x + 1) & ~1;
-    pos.y = (pos.y + 1) & ~1;
-    GX_BeginGroup(GX_QUADS, 4);
-    GX_Vertex(Vertex(scale * Vec3f(pos.x, pos.y, 0), u1, v1, r, g, b, a));
-    GX_Vertex(Vertex(scale * Vec3f(pos.x + size.x, pos.y, 0), u2, v1, r, g, b, a));
-    GX_Vertex(Vertex(scale * Vec3f(pos.x + size.x, pos.y + size.y, 0), u2, v2, r, g, b, a));
-    GX_Vertex(Vertex(scale * Vec3f(pos.x, pos.y + size.y, 0), u1, v2, r, g, b, a));
-    GX_EndGroup();
+
+    int x0 = int(((pos.x + 1) & ~1));
+    int y0 = int(((pos.y + 1) & ~1));
+    int x1 = int(size.x) + x0;
+    int y1 = int(size.y) + y0;
+    gertex::DisplayList<ShortLitColored> displist;
+    displist.begin(GX_QUADS, 4);
+    displist.put(ShortLitColored{.x = x0, .y = y0, .z = 0, .l = 255, .r = r, .g = g, .b = b, .a = a, .u = u1, .v = v1});
+    displist.put(ShortLitColored{.x = x1, .y = y0, .z = 0, .l = 255, .r = r, .g = g, .b = b, .a = a, .u = u2, .v = v1});
+    displist.put(ShortLitColored{.x = x1, .y = y1, .z = 0, .l = 255, .r = r, .g = g, .b = b, .a = a, .u = u2, .v = v2});
+    displist.put(ShortLitColored{.x = x0, .y = y1, .z = 0, .l = 255, .r = r, .g = g, .b = b, .a = a, .u = u1, .v = v2});
+    displist.execute();
+
     return 4;
 }
 
@@ -100,12 +116,18 @@ int draw_colored_sprite_3d(GXTexObj &texture, Vec3f center, Vec3f size, Vec3f of
     Vec3f right_offset = right * size.x;
     Vec3f up_offset = up * size.y;
     center = center + right * offset.x + up * offset.y;
-    GX_BeginGroup(GX_QUADS, 4);
-    GX_VertexF(Vertex(center - right_offset - up_offset, u1, v1, r, g, b, a));
-    GX_VertexF(Vertex(center + right_offset - up_offset, u2, v1, r, g, b, a));
-    GX_VertexF(Vertex(center + right_offset + up_offset, u2, v2, r, g, b, a));
-    GX_VertexF(Vertex(center - right_offset + up_offset, u1, v2, r, g, b, a));
-    GX_EndGroup();
+
+    Vec3f p0(center - right_offset - up_offset);
+    Vec3f p1(center + right_offset - up_offset);
+    Vec3f p2(center + right_offset + up_offset);
+    Vec3f p3(center - right_offset + up_offset);
+    gertex::DisplayList<FloatLitColored> displist;
+    displist.begin(GX_QUADS, 4);
+    displist.put(FloatLitColored{.x = p0.x, .y = p0.y, .z = p0.z, .l = 255, .r = r, .g = g, .b = b, .a = a, .u = u1, .v = v1});
+    displist.put(FloatLitColored{.x = p1.x, .y = p1.y, .z = p1.z, .l = 255, .r = r, .g = g, .b = b, .a = a, .u = u2, .v = v1});
+    displist.put(FloatLitColored{.x = p2.x, .y = p2.y, .z = p2.z, .l = 255, .r = r, .g = g, .b = b, .a = a, .u = u2, .v = v2});
+    displist.put(FloatLitColored{.x = p3.x, .y = p3.y, .z = p3.z, .l = 255, .r = r, .g = g, .b = b, .a = a, .u = u1, .v = v2});
+
     return 4;
 }
 
@@ -216,62 +238,69 @@ void draw_text_3d(Vec3f pos, std::string text, GXColor color)
     gertex::set_state(state);
 }
 
-int draw_colored_quad(int32_t x, int32_t y, int32_t w, int32_t h, uint8_t r, uint8_t g, uint8_t b, uint8_t a, float scale)
+int draw_colored_quad(int32_t x, int32_t y, int32_t w, int32_t h, uint8_t r, uint8_t g, uint8_t b, uint8_t a)
 {
     use_texture(icons_texture);
-    GX_BeginGroup(GX_QUADS, 4);
-    GX_Vertex(Vertex(scale * Vec3f(x, y, 0), 0 * BASE3D_PIXEL_UV_SCALE, 16 * BASE3D_PIXEL_UV_SCALE, r, g, b, a));
-    GX_Vertex(Vertex(scale * Vec3f(x + w, y, 0), 8 * BASE3D_PIXEL_UV_SCALE, 16 * BASE3D_PIXEL_UV_SCALE, r, g, b, a));
-    GX_Vertex(Vertex(scale * Vec3f(x + w, y + h, 0), 8 * BASE3D_PIXEL_UV_SCALE, 24 * BASE3D_PIXEL_UV_SCALE, r, g, b, a));
-    GX_Vertex(Vertex(scale * Vec3f(x, y + h, 0), 0 * BASE3D_PIXEL_UV_SCALE, 24 * BASE3D_PIXEL_UV_SCALE, r, g, b, a));
-    GX_EndGroup();
+
+    constexpr float uv_scale = 8 * TEXTURE_PIXEL_SIZE;
+    constexpr float u0 = 0 * uv_scale;
+    constexpr float v0 = 2 * uv_scale;
+    constexpr float u1 = 1 * uv_scale;
+    constexpr float v1 = 3 * uv_scale;
+    int x0 = x;
+    int y0 = y;
+    int x1 = w + x0;
+    int y1 = h + y0;
+    gertex::DisplayList<ShortLitColored> displist;
+    displist.begin(GX_QUADS, 4);
+    displist.put(ShortLitColored{.x = x0, .y = y0, .z = 0, .l = 255, .r = r, .g = g, .b = b, .a = a, .u = u0, .v = v0});
+    displist.put(ShortLitColored{.x = x1, .y = y0, .z = 0, .l = 255, .r = r, .g = g, .b = b, .a = a, .u = u1, .v = v0});
+    displist.put(ShortLitColored{.x = x1, .y = y1, .z = 0, .l = 255, .r = r, .g = g, .b = b, .a = a, .u = u1, .v = v1});
+    displist.put(ShortLitColored{.x = x0, .y = y1, .z = 0, .l = 255, .r = r, .g = g, .b = b, .a = a, .u = u0, .v = v1});
+    displist.execute();
     return 4;
 }
 
-int fill_screen_texture(GXTexObj &texture, gertex::GXView &view, vfloat_t u1, vfloat_t v1, vfloat_t u2, vfloat_t v2, float scale)
+int fill_screen_texture(GXTexObj &texture, gertex::GXView &view, vfloat_t u0, vfloat_t v0, vfloat_t u1, vfloat_t v1)
 {
     gertex::GXState state = gertex::get_state();
     gertex::set_pos_precision(GX_S16, 0);
-    gertex::set_color_format(1, GX_DIRECT);
-
+    
     use_texture(texture);
-    float scale_u = 1.;// / GX_GetTexObjWidth(&texture);
-    float scale_v = 1.;// / GX_GetTexObjHeight(&texture);
-    u1 *= scale_u;
-    u2 *= scale_u;
-    v1 *= scale_v;
-    v2 *= scale_v;
+
     int w = 64;
     int h = 64;
     int cols = std::ceil(view.width / w);
     int rows = std::ceil(view.height / h);
-
     constexpr uint8_t intensity = 63;
 
-    GX_BeginGroup(GX_QUADS, 4 * cols * rows);
+    gertex::DisplayList<ShortLitColored> displist;
+    displist.begin(GX_QUADS, 4 * cols * rows);
 
     for (int i = 0; i < cols; i++)
     {
         for (int j = 0; j < rows; j++)
         {
-            int x = i * w;
-            int y = j * h;
-            GX_Vertex(Vertex(scale * Vec3f(x, y, 0), u1, v1, intensity, intensity, intensity));
-            GX_Vertex(Vertex(scale * Vec3f(x + w, y, 0), u2, v1, intensity, intensity, intensity));
-            GX_Vertex(Vertex(scale * Vec3f(x + w, y + h, 0), u2, v2, intensity, intensity, intensity));
-            GX_Vertex(Vertex(scale * Vec3f(x, y + h, 0), u1, v2, intensity, intensity, intensity));
+            int x0 = w * i;
+            int y0 = h * j;
+            int x1 = w + x0;
+            int y1 = h + y0;
+            displist.put(ShortLitColored{.x = x0, .y = y0, .z = 0, .l = 255, .r = intensity, .g = intensity, .b = intensity, .a = 255, .u = u0, .v = v0});
+            displist.put(ShortLitColored{.x = x1, .y = y0, .z = 0, .l = 255, .r = intensity, .g = intensity, .b = intensity, .a = 255, .u = u1, .v = v0});
+            displist.put(ShortLitColored{.x = x1, .y = y1, .z = 0, .l = 255, .r = intensity, .g = intensity, .b = intensity, .a = 255, .u = u1, .v = v1});
+            displist.put(ShortLitColored{.x = x0, .y = y1, .z = 0, .l = 255, .r = intensity, .g = intensity, .b = intensity, .a = 255, .u = u0, .v = v1});
         }
     }
-    GX_EndGroup();
+    displist.execute();
 
     gertex::set_state(state);
 
     return 4 * cols * rows;
 }
 
-int draw_simple_textured_quad(GXTexObj &texture, int32_t x, int32_t y, int32_t w, int32_t h, float scale)
+int draw_simple_textured_quad(GXTexObj &texture, int32_t x, int32_t y, int32_t w, int32_t h)
 {
-    return draw_textured_quad(texture, x, y, w, h, 0, 0, GX_GetTexObjWidth(&texture), GX_GetTexObjHeight(&texture), scale);
+    return draw_textured_quad(texture, x, y, w, h, 0, 0, GX_GetTexObjWidth(&texture), GX_GetTexObjHeight(&texture));
 }
 
 uint8_t obfuscate_char(javaport::Random &rng, uint8_t original)

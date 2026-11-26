@@ -330,9 +330,14 @@ bool BlockBase::colored()
     return false;
 }
 
-int BlockBase::render(gertex::DisplayList<gertex::Vertex16> *list, BlockState *state, const Vec3i &pos)
+int BlockBase::render(gertex::DisplayList<ShortLitIndexed> *list, BlockState *state, const Vec3i &pos)
 {
     return data.render_func(list, state, pos);
+}
+
+int BlockBase::render_colored(gertex::DisplayList<ShortLitColored> *list, BlockState *state, const Vec3i &pos)
+{
+    return data.render_func_colored(list, state, pos);
 }
 
 bool BlockBase::can_stay(World *world, const Vec3i &pos)

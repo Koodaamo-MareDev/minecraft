@@ -4,7 +4,7 @@
 #include <functional>
 #include <math/aabb.hpp>
 #include <string>
-#include <vector>
+#include <registry/vertex_types.hpp>
 #include <ported/Random.hpp>
 #include <gertex/displaylist.hpp>
 #include <item/item.hpp>
@@ -17,7 +17,8 @@ class World;
 class EntityPlayer;
 class EntityPhysical;
 class BlockState;
-using BlockRenderFunc = std::function<int(gertex::DisplayList<gertex::Vertex16> *list, BlockState *, const Vec3i &)>;
+using BlockRenderFunc = std::function<int(gertex::DisplayList<ShortLitIndexed> *list, BlockState *, const Vec3i &)>;
+using BlockRenderFuncColored = std::function<int(gertex::DisplayList<ShortLitColored> *list, BlockState *, const Vec3i &)>;
 
 class BlockBase
 {
@@ -103,7 +104,8 @@ public:
 
     virtual bool colored();
 
-    int render(gertex::DisplayList<gertex::Vertex16> *list, BlockState *state, const Vec3i &pos);
+    int render(gertex::DisplayList<ShortLitIndexed> *list, BlockState *state, const Vec3i &pos);
+    int render_colored(gertex::DisplayList<ShortLitColored> *list, BlockState *state, const Vec3i &pos);
 
 protected:
     struct Data
@@ -130,5 +132,6 @@ protected:
         AABB aabb;
         std::string name;
         BlockRenderFunc render_func;
+        BlockRenderFuncColored render_func_colored;
     } data;
 };

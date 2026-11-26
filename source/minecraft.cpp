@@ -199,7 +199,6 @@ void MainGameLoop()
         {
             LightMapBlend(mono_lighting ? light_day_mono_rgba : light_day_rgba, mono_lighting ? light_night_mono_rgba : light_night_rgba, light_map, 255 - uint8_t(get_sky_multiplier() * 255));
         }
-        GX_SetArray(GX_VA_CLR1, light_map, 4 * sizeof(u8));
         GX_InvVtxCache();
 
         GetInput();
@@ -223,11 +222,11 @@ void MainGameLoop()
         UpdateLoadingStatus(&prog);
 
         state = gertex::get_state();
-        gertex::perspective(state.view);
         // Draw the scene
         lock.lock();
         if (current_world->loaded)
         {
+            gertex::perspective(state.view);
             UpdateFog();
 
             // Draw sky
@@ -238,6 +237,7 @@ void MainGameLoop()
 
             use_texture(terrain_texture);
             current_world->draw_selected_block();
+            gertex::set_state(state);
         }
 
         HandleGUI(state.view);
@@ -319,7 +319,6 @@ int main(int argc, char **argv)
 
     registry::register_all();
 
-    init_face_normals();
     update_textures();
 
     gertex::GXState state = gertex::get_state();
@@ -331,6 +330,12 @@ int main(int argc, char **argv)
     sound_system = new SoundSystem();
 
     Gui::init_matrices(state.view.aspect_correction);
+
+    get_face_colors();
+    std::memset(light_map, 255, 1024);
+    DCFlushRange(light_map, 1024);
+    GX_SetArray(GX_VA_CLR0, light_map, 4 * sizeof(u8));
+    GX_InvVtxCache();
 
     auto init_recipes = []()
     {
@@ -345,9 +350,8 @@ int main(int argc, char **argv)
         set_render_world(nullptr);
 
         // Initialize the light map for block rendering
-        std::memcpy(light_map, light_day_mono_rgba, 1024);
+        std::memset(light_map, 255, 1024);
         DCFlushRange(light_map, 1024);
-        GX_SetArray(GX_VA_CLR1, light_map, 4 * sizeof(u8));
         GX_InvVtxCache();
 
         // Enter the main menu loop

@@ -7,7 +7,7 @@
 #include <render/render.hpp>
 #include <gertex/displaylist.hpp>
 
-inline static int DrawHorizontalQuad(gertex::DisplayList<gertex::Vertex16> *list, gertex::Vertex16 *vertices, uint8_t light)
+inline static int DrawHorizontalQuad(gertex::DisplayList<ShortLitIndexed> *list, ShortLitIndexed *vertices, uint8_t light)
 {
     uint8_t curr = 0;
     // Find the vertex with smallest y position and start there.
@@ -15,8 +15,8 @@ inline static int DrawHorizontalQuad(gertex::DisplayList<gertex::Vertex16> *list
     int min_index = 0;
     for (int i = 0; i < 4; i++)
     {
-        vertices[i].i = light;
-        vertices[i].nrm = FACE_PY;
+        vertices[i].l = light;
+        vertices[i].i = FACE_PY;
     }
     for (int i = 1; i < 4; i++)
     {
@@ -41,7 +41,7 @@ inline static int DrawHorizontalQuad(gertex::DisplayList<gertex::Vertex16> *list
     return 2;
 }
 
-inline static int DrawVerticalQuad(gertex::DisplayList<gertex::Vertex16> *list, gertex::Vertex16 *vertices, uint8_t light)
+inline static int DrawVerticalQuad(gertex::DisplayList<ShortLitIndexed> *list, ShortLitIndexed *vertices, uint8_t light)
 {
     int faceCount = 0;
     uint8_t curr = 0;
@@ -49,8 +49,8 @@ inline static int DrawVerticalQuad(gertex::DisplayList<gertex::Vertex16> *list, 
     {
         for (int i = 0; i < 3; i++)
         {
-            vertices[curr].i = light;
-            vertices[curr].nrm = FACE_PY;
+            vertices[curr].l = light;
+            vertices[curr].i = FACE_PY;
             list->put(vertices[curr]);
             curr = (curr + 1) & 3;
         }
@@ -61,8 +61,8 @@ inline static int DrawVerticalQuad(gertex::DisplayList<gertex::Vertex16> *list, 
     {
         for (int i = 0; i < 3; i++)
         {
-            vertices[curr].i = light;
-            vertices[curr].nrm = FACE_PY;
+            vertices[curr].l = light;
+            vertices[curr].i = FACE_PY;
             list->put(vertices[curr]);
             curr = (curr + 1) & 3;
         }
@@ -135,7 +135,7 @@ Vec3f get_fluid_direction(World *world, BlockState *block, Vec3i pos)
     return direction.fast_normalize();
 }
 
-int render_fluid(gertex::DisplayList<gertex::Vertex16> *list, BlockState *block, const Vec3i &pos, World *world)
+int render_fluid(gertex::DisplayList<ShortLitIndexed> *list, BlockState *block, const Vec3i &pos, World *world)
 {
     BlockID block_id = block->blockid;
 
@@ -193,10 +193,10 @@ int render_fluid(gertex::DisplayList<gertex::Vertex16> *list, BlockState *block,
     vfloat_t texture_end_x = TEXTURE_PX(texture_offset);
     vfloat_t texture_end_y = TEXTURE_PY(texture_offset);
 
-    int16_t full_block = BASE3D_POS_FRAC;
+    int16_t full_block = 32;
     int16_t half_block = full_block >> 1;
 
-    gertex::Vertex16 bottomPlaneCoords[4] = {0};
+    ShortLitIndexed bottomPlaneCoords[4] = {0};
     bottomPlaneCoords[0].u = bottomPlaneCoords[1].u = texture_start_x;
     bottomPlaneCoords[2].u = bottomPlaneCoords[3].u = texture_end_x;
     bottomPlaneCoords[0].v = bottomPlaneCoords[2].v = texture_start_y;
@@ -212,14 +212,14 @@ int render_fluid(gertex::DisplayList<gertex::Vertex16> *list, BlockState *block,
 
     Vec3f direction = get_fluid_direction(world, block, pos);
     float angle = -1000;
-    float cos_angle = 8 * BASE3D_PIXEL_UV_SCALE;
+    float cos_angle = 8 * TEXTURE_PIXEL_SIZE;
     float sin_angle = 0;
 
     if (direction.x != 0 || direction.z != 0)
     {
         angle = std::atan2(direction.x, direction.z) + M_PI;
-        cos_angle = std::cos(angle) * (8 * BASE3D_PIXEL_UV_SCALE);
-        sin_angle = std::sin(angle) * (8 * BASE3D_PIXEL_UV_SCALE);
+        cos_angle = std::cos(angle) * (8 * TEXTURE_PIXEL_SIZE);
+        sin_angle = std::sin(angle) * (8 * TEXTURE_PIXEL_SIZE);
     }
 
     vfloat_t tex_off_x = TEXTURE_PX(texture_offset);
@@ -227,15 +227,15 @@ int render_fluid(gertex::DisplayList<gertex::Vertex16> *list, BlockState *block,
     if (angle < -999)
     {
         int basefluid_offset = texture_offset = block_properties[uint8_t(basefluid(block_id))].m_texture_index;
-        tex_off_x = TEXTURE_X(basefluid_offset) + (8 * BASE3D_PIXEL_UV_SCALE);
-        tex_off_y = TEXTURE_Y(basefluid_offset) + (8 * BASE3D_PIXEL_UV_SCALE);
+        tex_off_x = TEXTURE_X(basefluid_offset) + (8 * TEXTURE_PIXEL_SIZE);
+        tex_off_y = TEXTURE_Y(basefluid_offset) + (8 * TEXTURE_PIXEL_SIZE);
     }
 
-    gertex::Vertex16 topPlaneCoords[4] = {0};
+    ShortLitIndexed topPlaneCoords[4] = {0};
     for (int i = 0; i < 4; i++)
     {
         topPlaneCoords[i] = bottomPlaneCoords[3 - i];
-        topPlaneCoords[i].y = topPlaneCoords[i].y + (corner_tops[3 - i] * BASE3D_POS_FRAC);
+        topPlaneCoords[i].y = topPlaneCoords[i].y + (corner_tops[3 - i] * full_block);
     }
     topPlaneCoords[0].u = (tex_off_x - cos_angle - sin_angle);
     topPlaneCoords[1].u = (tex_off_x - cos_angle + sin_angle);
@@ -251,7 +251,7 @@ int render_fluid(gertex::DisplayList<gertex::Vertex16> *list, BlockState *block,
 
     texture_offset = get_default_texture_index(block_id) + 1;
 
-    gertex::Vertex16 sideCoords[4] = {0};
+    ShortLitIndexed sideCoords[4] = {0};
 
     texture_start_x = TEXTURE_NX(texture_offset);
     texture_end_x = TEXTURE_PX(texture_offset);
@@ -264,74 +264,74 @@ int render_fluid(gertex::DisplayList<gertex::Vertex16> *list, BlockState *block,
     int base_z = (local_pos.z << BASE3D_POS_FRAC_BITS) - half_block;
 
     sideCoords[3].x = base_x;
-    sideCoords[3].y = base_y + int(corner_bottoms[0] * BASE3D_POS_FRAC);
+    sideCoords[3].y = base_y + int(corner_bottoms[0] * full_block);
     sideCoords[2].x = base_x;
-    sideCoords[2].y = base_y + int(corner_tops[0] * BASE3D_POS_FRAC);
+    sideCoords[2].y = base_y + int(corner_tops[0] * full_block);
     sideCoords[1].x = base_x + full_block;
-    sideCoords[1].y = base_y + int(corner_tops[3] * BASE3D_POS_FRAC);
+    sideCoords[1].y = base_y + int(corner_tops[3] * full_block);
     sideCoords[0].x = base_x + full_block;
-    sideCoords[0].y = base_y + int(corner_bottoms[3] * BASE3D_POS_FRAC);
+    sideCoords[0].y = base_y + int(corner_bottoms[3] * full_block);
 
     sideCoords[0].z = sideCoords[1].z = sideCoords[2].z = sideCoords[3].z = base_z;
 
-    sideCoords[3].v = texture_start_y + corner_min[0] * BASE3D_PIXEL_UV_SCALE;
-    sideCoords[2].v = texture_start_y + corner_max[0] * BASE3D_PIXEL_UV_SCALE;
-    sideCoords[1].v = texture_start_y + corner_max[3] * BASE3D_PIXEL_UV_SCALE;
-    sideCoords[0].v = texture_start_y + corner_min[3] * BASE3D_PIXEL_UV_SCALE;
+    sideCoords[3].v = texture_start_y + corner_min[0] * TEXTURE_PIXEL_SIZE;
+    sideCoords[2].v = texture_start_y + corner_max[0] * TEXTURE_PIXEL_SIZE;
+    sideCoords[1].v = texture_start_y + corner_max[3] * TEXTURE_PIXEL_SIZE;
+    sideCoords[0].v = texture_start_y + corner_min[3] * TEXTURE_PIXEL_SIZE;
     if (neighbors[FACE_NZ] && !is_same_fluid(block_id, neighbor_ids[FACE_NZ]) && (!is_solid(neighbor_ids[FACE_NZ]) || properties(neighbor_ids[FACE_NZ]).m_transparent))
         faceCount += DrawVerticalQuad(list, sideCoords, neighbors[FACE_NZ]->light);
 
     sideCoords[3].x = base_x + full_block;
-    sideCoords[3].y = base_y + int(corner_bottoms[2] * BASE3D_POS_FRAC);
+    sideCoords[3].y = base_y + int(corner_bottoms[2] * full_block);
     sideCoords[2].x = base_x + full_block;
-    sideCoords[2].y = base_y + int(corner_tops[2] * BASE3D_POS_FRAC);
+    sideCoords[2].y = base_y + int(corner_tops[2] * full_block);
     sideCoords[1].x = base_x;
-    sideCoords[1].y = base_y + int(corner_tops[1] * BASE3D_POS_FRAC);
+    sideCoords[1].y = base_y + int(corner_tops[1] * full_block);
     sideCoords[0].x = base_x;
-    sideCoords[0].y = base_y + int(corner_bottoms[1] * BASE3D_POS_FRAC);
+    sideCoords[0].y = base_y + int(corner_bottoms[1] * full_block);
 
     sideCoords[0].z = sideCoords[1].z = sideCoords[2].z = sideCoords[3].z = base_z + full_block;
 
-    sideCoords[3].v = texture_start_y + corner_min[2] * BASE3D_PIXEL_UV_SCALE;
-    sideCoords[2].v = texture_start_y + corner_max[2] * BASE3D_PIXEL_UV_SCALE;
-    sideCoords[1].v = texture_start_y + corner_max[1] * BASE3D_PIXEL_UV_SCALE;
-    sideCoords[0].v = texture_start_y + corner_min[1] * BASE3D_PIXEL_UV_SCALE;
+    sideCoords[3].v = texture_start_y + corner_min[2] * TEXTURE_PIXEL_SIZE;
+    sideCoords[2].v = texture_start_y + corner_max[2] * TEXTURE_PIXEL_SIZE;
+    sideCoords[1].v = texture_start_y + corner_max[1] * TEXTURE_PIXEL_SIZE;
+    sideCoords[0].v = texture_start_y + corner_min[1] * TEXTURE_PIXEL_SIZE;
     if (neighbors[FACE_PZ] && !is_same_fluid(block_id, neighbor_ids[FACE_PZ]) && (!is_solid(neighbor_ids[FACE_PZ]) || properties(neighbor_ids[FACE_PZ]).m_transparent))
         faceCount += DrawVerticalQuad(list, sideCoords, neighbors[FACE_PZ]->light);
 
     sideCoords[3].z = base_z + full_block;
-    sideCoords[3].y = base_y + int(corner_bottoms[1] * BASE3D_POS_FRAC);
+    sideCoords[3].y = base_y + int(corner_bottoms[1] * full_block);
     sideCoords[2].z = base_z + full_block;
-    sideCoords[2].y = base_y + int(corner_tops[1] * BASE3D_POS_FRAC);
+    sideCoords[2].y = base_y + int(corner_tops[1] * full_block);
     sideCoords[1].z = base_z;
-    sideCoords[1].y = base_y + int(corner_tops[0] * BASE3D_POS_FRAC);
+    sideCoords[1].y = base_y + int(corner_tops[0] * full_block);
     sideCoords[0].z = base_z;
-    sideCoords[0].y = base_y + int(corner_bottoms[0] * BASE3D_POS_FRAC);
+    sideCoords[0].y = base_y + int(corner_bottoms[0] * full_block);
 
     sideCoords[0].x = sideCoords[1].x = sideCoords[2].x = sideCoords[3].x = base_x;
 
-    sideCoords[3].v = texture_start_y + corner_min[1] * BASE3D_PIXEL_UV_SCALE;
-    sideCoords[2].v = texture_start_y + corner_max[1] * BASE3D_PIXEL_UV_SCALE;
-    sideCoords[1].v = texture_start_y + corner_max[0] * BASE3D_PIXEL_UV_SCALE;
-    sideCoords[0].v = texture_start_y + corner_min[0] * BASE3D_PIXEL_UV_SCALE;
+    sideCoords[3].v = texture_start_y + corner_min[1] * TEXTURE_PIXEL_SIZE;
+    sideCoords[2].v = texture_start_y + corner_max[1] * TEXTURE_PIXEL_SIZE;
+    sideCoords[1].v = texture_start_y + corner_max[0] * TEXTURE_PIXEL_SIZE;
+    sideCoords[0].v = texture_start_y + corner_min[0] * TEXTURE_PIXEL_SIZE;
     if (neighbors[FACE_NX] && !is_same_fluid(block_id, neighbor_ids[FACE_NX]) && (!is_solid(neighbor_ids[FACE_NX]) || properties(neighbor_ids[FACE_NX]).m_transparent))
         faceCount += DrawVerticalQuad(list, sideCoords, neighbors[FACE_NX]->light);
 
     sideCoords[3].z = base_z;
-    sideCoords[3].y = base_y + int(corner_bottoms[3] * BASE3D_POS_FRAC);
+    sideCoords[3].y = base_y + int(corner_bottoms[3] * full_block);
     sideCoords[2].z = base_z;
-    sideCoords[2].y = base_y + int(corner_tops[3] * BASE3D_POS_FRAC);
+    sideCoords[2].y = base_y + int(corner_tops[3] * full_block);
     sideCoords[1].z = base_z + full_block;
-    sideCoords[1].y = base_y + int(corner_tops[2] * BASE3D_POS_FRAC);
+    sideCoords[1].y = base_y + int(corner_tops[2] * full_block);
     sideCoords[0].z = base_z + full_block;
-    sideCoords[0].y = base_y + int(corner_bottoms[2] * BASE3D_POS_FRAC);
+    sideCoords[0].y = base_y + int(corner_bottoms[2] * full_block);
 
     sideCoords[0].x = sideCoords[1].x = sideCoords[2].x = sideCoords[3].x = base_x + full_block;
 
-    sideCoords[3].v = texture_start_y + corner_min[3] * BASE3D_PIXEL_UV_SCALE;
-    sideCoords[2].v = texture_start_y + corner_max[3] * BASE3D_PIXEL_UV_SCALE;
-    sideCoords[1].v = texture_start_y + corner_max[2] * BASE3D_PIXEL_UV_SCALE;
-    sideCoords[0].v = texture_start_y + corner_min[2] * BASE3D_PIXEL_UV_SCALE;
+    sideCoords[3].v = texture_start_y + corner_min[3] * TEXTURE_PIXEL_SIZE;
+    sideCoords[2].v = texture_start_y + corner_max[3] * TEXTURE_PIXEL_SIZE;
+    sideCoords[1].v = texture_start_y + corner_max[2] * TEXTURE_PIXEL_SIZE;
+    sideCoords[0].v = texture_start_y + corner_min[2] * TEXTURE_PIXEL_SIZE;
     if (neighbors[FACE_PX] && !is_same_fluid(block_id, neighbor_ids[FACE_PX]) && (!is_solid(neighbor_ids[FACE_PX]) || properties(neighbor_ids[FACE_PX]).m_transparent))
         faceCount += DrawVerticalQuad(list, sideCoords, neighbors[FACE_PX]->light);
 

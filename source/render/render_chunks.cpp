@@ -18,55 +18,42 @@ namespace ChunkRenderer
     void render_section(Section &section, bool transparent, VBO &section_vbo)
     {
         {
-            gertex::DisplayList<gertex::Vertex16> colored_list(64000, VERTEX_ATTR_LENGTH_DIRECTCOLOR);
-            uint16_t quad_vertices = render_section_colored(&colored_list, section, transparent, 64000U);
-            std::memcpy(&colored_list.buffer[1], &quad_vertices, 2);
-
-            size_t colored_displist_size = colored_list.aligned_size();
-            uint8_t *colored_displist_buf = colored_list.build();
-            DCFlushRange(colored_displist_buf, colored_displist_size);
-            Lock lock(render_mutex);
-            if (transparent)
+            gertex::DisplayList<ShortLitColored> colored_list;
+            render_section_colored(&colored_list, section, transparent, 64000U);
+            if (!colored_list.empty())
             {
-                section.colored_transparent.uncached.buffer = colored_displist_buf;
-                section.colored_transparent.uncached.length = colored_displist_size;
-            }
-            else
-            {
-                section.colored.uncached.buffer = colored_displist_buf;
-                section.colored.uncached.length = colored_displist_size;
+                size_t colored_displist_size = colored_list.aligned_size();
+                uint8_t *colored_displist_buf = colored_list.build();
+                DCFlushRange(colored_displist_buf, colored_displist_size);
+                Lock lock(render_mutex);
+                if (transparent)
+                {
+                    section.colored_transparent.uncached.buffer = colored_displist_buf;
+                    section.colored_transparent.uncached.length = colored_displist_size;
+                }
+                else
+                {
+                    section.colored.uncached.buffer = colored_displist_buf;
+                    section.colored.uncached.length = colored_displist_size;
+                }
             }
         }
 
-        gertex::DisplayList<gertex::Vertex16> list(64000, VERTEX_ATTR_LENGTH);
+        gertex::DisplayList<ShortLitIndexed> list;
+
         // Render the block mesh
-        uint16_t quad_vertices = render_section_blocks(&list, section, transparent, 64000U);
-
-        size_t tri_offset = list.size();
-
-        if (tri_offset <= 3)
-        {
-            // No quads drawn
-            tri_offset = 0;
-            list.rewind();
-        }
+        render_section_blocks(&list, section, transparent, 64000U);
 
         // Render the fluid mesh
-        uint16_t tri_vertices = render_section_fluids(&list, section, transparent, 64000U);
+        render_section_fluids(&list, section, transparent, 64000U);
 
-        if (list.size() <= 3)
+        if (list.empty())
         {
-            // Displaylist is essentially empty, detach and clean it up later.
+            // Clean it up later.
             Lock lock(render_mutex);
             section_vbo.detach();
             return;
         }
-
-        // Fix quad count
-        std::memcpy(&list.buffer[1], &quad_vertices, 2);
-
-        // Fix triangle count (will override quad count automatically if no quads were drawn)
-        std::memcpy(&list.buffer[tri_offset + 1], &tri_vertices, 2);
 
         size_t displist_size = list.aligned_size();
         uint8_t *displist_buf = list.build();
@@ -80,10 +67,9 @@ namespace ChunkRenderer
         section_vbo.length = displist_size;
     }
 
-    uint16_t render_section_blocks(gertex::DisplayList<gertex::Vertex16> *list, Section &section, bool transparent, uint16_t max_vertex_count)
+    uint16_t render_section_blocks(gertex::DisplayList<ShortLitIndexed> *list, Section &section, bool transparent, uint16_t max_vertex_count)
     {
-        list->max_vertices = max_vertex_count;
-        list->begin(GX_QUADS);
+        list->begin(GX_QUADS, max_vertex_count);
 
         uint16_t vertex_count = 0;
 
@@ -106,10 +92,9 @@ namespace ChunkRenderer
         return vertex_count;
     }
 
-    uint16_t render_section_colored(gertex::DisplayList<gertex::Vertex16> *list, Section &section, bool transparent, uint16_t max_vertex_count)
+    uint16_t render_section_colored(gertex::DisplayList<ShortLitColored> *list, Section &section, bool transparent, uint16_t max_vertex_count)
     {
-        list->max_vertices = max_vertex_count;
-        list->begin(GX_QUADS);
+        list->begin(GX_QUADS, max_vertex_count);
 
         uint16_t vertex_count = 0;
 
@@ -124,17 +109,16 @@ namespace ChunkRenderer
                 {
                     Vec3i blockpos = Vec3i(_x, _y, _z) + section_offset;
                     if (block_list[block->id]->colored() && transparent == properties(block->id).m_transparent)
-                        vertex_count += block_list[block->id]->render(list, block, blockpos);
+                        vertex_count += block_list[block->id]->render_colored(list, block, blockpos);
                 }
             }
         }
         return vertex_count;
     }
 
-    uint16_t render_section_fluids(gertex::DisplayList<gertex::Vertex16> *list, Section &section, bool transparent, uint16_t max_vertex_count)
+    uint16_t render_section_fluids(gertex::DisplayList<ShortLitIndexed> *list, Section &section, bool transparent, uint16_t max_vertex_count)
     {
-        list->max_vertices = max_vertex_count;
-        list->begin(GX_TRIANGLES);
+        list->begin(GX_TRIANGLES, max_vertex_count);
 
         uint16_t vertex_count = 0;
 
