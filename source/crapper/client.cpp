@@ -512,9 +512,11 @@ namespace Crapper
         {
             GuiDirtscreen *dirtscreen = dynamic_cast<GuiDirtscreen *>(Gui::get());
             if (!dirtscreen)
+            {
                 dirtscreen = new GuiDirtscreen;
+                Gui::push(dirtscreen);
+            }
             dirtscreen->set_text("Loading level\n\n\nDownloading terrain");
-            Gui::push(dirtscreen);
         }
         login_success = true;
         state = ConnectionState::PLAY;
