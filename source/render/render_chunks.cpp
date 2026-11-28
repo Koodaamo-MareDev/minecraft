@@ -25,7 +25,6 @@ namespace ChunkRenderer
                 size_t colored_displist_size = colored_list.aligned_size();
                 uint8_t *colored_displist_buf = colored_list.build();
                 DCFlushRange(colored_displist_buf, colored_displist_size);
-                Lock lock(render_mutex);
                 if (transparent)
                 {
                     section.colored_transparent.uncached.buffer = colored_displist_buf;
@@ -50,7 +49,6 @@ namespace ChunkRenderer
         if (list.empty())
         {
             // Clean it up later.
-            Lock lock(render_mutex);
             section_vbo.detach();
             return;
         }
@@ -62,7 +60,6 @@ namespace ChunkRenderer
         DCFlushRange(displist_buf, displist_size);
 
         // Apply the buffer to the VBO
-        Lock lock(render_mutex);
         section_vbo.buffer = displist_buf;
         section_vbo.length = displist_size;
     }

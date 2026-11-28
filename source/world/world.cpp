@@ -357,7 +357,6 @@ bool World::update_sections()
                 case SectionUpdatePhase::FLUSH:
                     if (!sync_section_updates)
                     {
-                        Lock lock(render_mutex);
                         current.refresh();
                     }
                     break;

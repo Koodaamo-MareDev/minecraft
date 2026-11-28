@@ -9,8 +9,6 @@
 #include <world/world.hpp>
 #include <registry/vertex_types.hpp>
 
-mutex_t render_mutex = LWP_MUTEX_NULL;
-
 const GXColor sky_color = {0x88, 0xBB, 0xFF, 0xFF};
 
 uint8_t *get_face_colors()

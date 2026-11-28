@@ -20,8 +20,6 @@
 #include <render/transform.hpp>
 #include <render/camera.hpp>
 
-extern mutex_t render_mutex;
-
 extern uint8_t light_map[1024];
 
 struct Plane

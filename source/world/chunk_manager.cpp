@@ -86,7 +86,6 @@ void ChunkManager::update_loop()
         // Fall to removal case after saving
         case ChunkState::invalid:
         {
-            // Lock chunk_lock(world->chunk_mutex);
             world->pending_chunks.erase(std::find(world->pending_chunks.begin(), world->pending_chunks.end(), chunk));
             delete chunk;
             break;
