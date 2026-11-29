@@ -6,7 +6,7 @@
         {
             "label": "Build ELF",
             "type": "shell",
-            "command": "make -f Makefile",
+            "command": "make -f Makefile -j16",
             "problemMatcher": [],
             "group": {
                 "kind": "build",
